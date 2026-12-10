@@ -246,7 +246,7 @@ void basketball_update(Entity* self, float deltaTime)
             self->velocity = ballData->launchVelocity;
             self->velocity.z = ballData->launchVelocity.z - GRAVITY * timeInTheAir;
 
-            // backspin visual
+            // backspin visual, not an effect just a visual
             self->localRotation.x += ballData->backspin * deltaTime;
 
             if (ballData->madeShot && check_entity_collision(self, backboard_get()))
@@ -377,8 +377,8 @@ void ball_jumpshot(Entity* ball, GFC_Vector3D rimPosition)
     ball->onGround = 0;
     ballData->backspin = BACKSPIN_RATE;
 
-    // the higher the jump the better the release quality
-    float releaseQuality = 1.0f - fabsf(ballData->owner->velocity.z) / JUMP_VELOCITY;
+    // the higher the jump the better the release quality.
+    float releaseQuality = 1.0f - fabsf(ballData->owner->velocity.z) / JUMP_VELOCITY; // calculates the owner's current z velocity dividded by their initial jump velocity
     if (releaseQuality < 0.0f)
         releaseQuality = 0.0f;
     if (releaseQuality > 1.0f)

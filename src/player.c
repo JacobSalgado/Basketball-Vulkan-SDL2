@@ -5,6 +5,7 @@
 #include "gfc_input.h"
 
 #include "player.h"
+#include "player_ai.h"
 #include "basketball.h"
 #include "backboard.h"
 #include "collision.h"
@@ -17,6 +18,60 @@ void player_free(Entity* self);
 static Entity* _player = NULL;
 
 static float moveSpeed = 5; //
+
+// obtains the current state
+static StateEntry* ps_current(StateStack* s)
+{
+    return &s->entries[s->top];
+}
+
+// resets the player stack. used for spawning, and new possessions
+static void ps_reset(StateStack* s, PlayerState st)
+{
+    s->top = 0;
+    s->entries[0].state = st;
+    s->entries[0].timer = 0;
+}
+
+// change the current state
+static void ps_change(StateStack* s, PlayerState st, float time)
+{
+    s->entries[s->top].state = st;
+    s->entries[s->top].timer = time;
+}
+
+// interrupts the current state but will resume when this state pops
+static void ps_push(StateStack* s, PlayerState st, float time)
+{
+    if (s->top >= PS_STACK_MAX - 1)
+    {
+        slog("player state stack full, ignoring push of %d", st);
+        return;
+    }
+    s->top++;
+    ps_change(s, st, time);
+}
+
+// end the interruption, back to the state underneath
+static void ps_pop(StateStack* s)
+{
+    if (s->top > 0)
+        s->top--;
+}
+
+// 1 means the other team has the ball
+static int player_on_defense(Entity* self)
+{
+    Entity* owner = ball_get_owner(get_game_ball())
+}
+
+PlayerState player_get_state(Entity* self)
+{
+    PlayerData* playerData;
+    if (!self || !self->data) return PS_IDLE;
+    playerData = (PlayerData* )self->data;
+    return ps_current(&playerData->states)->state;
+}
 
 Entity* player_new()
 {
@@ -36,7 +91,8 @@ Entity* player_new()
         slog("failed to allocate space for playerData!");
         return NULL;
     }
-    playerData->state = IDLE;
+
+    ps_reset(&playerData->states, PS_IDLE);
     playerData->activePowerupEffect = POWERUP_NONE;
 
     self->type = ENTITY_TYPE_PLAYER;
@@ -59,6 +115,8 @@ Entity* player_new()
     self->update = player_update;
     self->free = player_free;
 
+    playerData->brain = human_brain;
+
     _player = self;
 
     slog("player created!!");
@@ -67,9 +125,15 @@ Entity* player_new()
 
 void player_think(Entity* self)
 {
-    if (!self) return;
+    PlayerIntent intent = {0};
+    PlayerData* playerData;
+    if (!self || !self->data) return;
+    playerData = (PlayerData*) self->data;
+    if (!playerData->brain) return;
 
-    player_input(self);
+    playerData->brain(self, &intent);
+
+    player_states_update(self, &intent);
 }
 
 void player_update(Entity* self, float deltaTime)
@@ -100,16 +164,26 @@ void player_update(Entity* self, float deltaTime)
 
     if (hazard_at(self->localPosition, HAZARD_DIZZY)) //TODO: need to add future flag when adding invincibility powerup
     {
+        slog("DIZZY! controls inverted for %.1f seconds", hazard_get_duration(HAZARD_DIZZY));
         playerData->dizzyTimer = hazard_get_duration(HAZARD_DIZZY);
     }
 
     // dizzy hazard timer timer
     if (playerData->dizzyTimer > 0)
+    {
         playerData->dizzyTimer -= deltaTime;
+        if (playerData->dizzyTimer <= 0)
+            slog("DIZZINESS wore off ...");
+    }
 
     // knockdown info
     if (playerData->knockdownTimer > 0)
         playerData->knockdownTimer -= deltaTime;
+
+    // current state info
+    StateEntry* currentState = ps_current(&playerData->states);
+    if (currentState->timer > 0)
+        currentState->timer -= deltaTime;
 
     //slog("player worldPosition: %f %f %f", self->worldPosition.x, self->worldPosition.y, self->worldPosition.z);
     //slog("player localPosition: %f %f %f", self->localPosition.x, self->localPosition.y, self->localPosition.z);
@@ -120,47 +194,26 @@ void player_free(Entity* self)
     if (!self) return;
 }
 
-void player_input(Entity* self)
+void human_brain(Entity* self, PlayerIntent* outDecision)
 {
-    float direction;
-    PlayerData* playerData;
-    if (!self || !self->data) return;
-    playerData = (PlayerData*) self->data;
+    int onDefense;
+    if (!self || !out) return;
+    onDefense = player_on_defense(self);
 
-    // for when/if player is knocked down by agumon
-    if (playerData->knockdownTimer > 0) return;
-    else self->localRotation.x = 0; // put player back in regular position
+    // user movement
+    outDecision->move.x = (float)gfc_input_command_down("leftward") - (float)gfc_input_command_down("rightward");
+    outDecision->move.y = (float)gfc_input_command_down("backward") - (float)gfc_input_command_down("forward");
 
-    // for when/if player is dizzy
-    if (playerData->dizzyTimer > 0)
-        direction = -1.0f;
-    else
-        direction = 1.0f;
-
-    // movement
-    if (gfc_input_command_down("forward")) // -y axis
-        self->velocity.y -= moveSpeed * direction;
-    if (gfc_input_command_down("backward")) // +y axis
-        self->velocity.y += moveSpeed * direction;
-    if (gfc_input_command_down("leftward")) // +x axis
-        self->velocity.x += moveSpeed * direction;;
-    if (gfc_input_command_down("rightward")) // -x axis
-        self->velocity.x -= moveSpeed * direction;;
-
-    // jump
-    if (self->onGround && gfc_input_command_held("jump"))
+    if (onDefense)
     {
-        self->velocity.z = JUMP_VELOCITY;
-        self->onGround = 0;
-        if (player_has_ball(self))
-        {
-            //self->state;
-            ball_gather(get_game_ball());
-        }
+        outDecision->block = gfc_input_command_pressed("jump");
+        outDecision->steal = gfc_input_command_pressed("pass"); // so players only have to know two buttons
     }
-    if (!self->onGround && player_has_ball(self) && gfc_input_command_pressed("shoot"))
+    else
     {
-        ball_jumpshot(get_game_ball(), backboard_get_rim_position());
+        outDecision->jump = gfc_input_command_pressed("jump");
+        outDecision->shoot = gfc_input_command_pressed("shoot");
+        outDecision->pass = gfc_input_command_pressed("pass");
     }
 }
 
@@ -192,6 +245,7 @@ void player_set_powerup(Entity* self, PowerupEffectType type, float duration)
     }
     if (hazard_at(self->localPosition, HAZARD_DIZZY)) //TODO: need to add future flag when adding invincibility powerup
     {
+        //slog("DIZZY! controls inverted for %.1f seconds", hazard_get_duration(HAZARD_DIZZY));
         playerData->dizzyTimer = hazard_get_duration(HAZARD_DIZZY);
     }
 }
@@ -219,6 +273,52 @@ int player_give_points(Entity* player)
         playerData->bonusPoints = 0;
     }
     return points;
+}
+
+void player_move(Entity* self, GFC_Vector2D dir)
+{
+   self->velocity.x += speed * dir.x;
+   self->velocity.y += speed * dir.y;
+}
+
+int player_jump(Entity* self)
+{
+    if (self->onGround && gfc_input_command_held("jump"))
+    {
+        self->velocity.z = JUMP_VELOCITY;
+        self->onGround = 0;
+        if (player_has_ball(self))
+        {
+            //self->state;
+            ball_gather(get_game_ball());
+        }
+    }
+
+    // jumpshooting
+    if (!self->onGround && player_has_ball(self) && gfc_input_command_pressed("shoot"))
+    {
+        ball_jumpshot(get_game_ball(), backboard_get_rim_position());
+    }
+}
+
+int player_shoot(Entity* self)
+{
+
+}
+
+int player_pass(Entity* self, Entity* target)
+{
+
+}
+
+int player_steal(Entity* self)
+{
+
+}
+
+int player_contest(Entity* self)
+{
+
 }
 
 void player_knockdown(Entity* self)
