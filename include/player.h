@@ -66,7 +66,6 @@ typedef struct PlayerData_S
     float                   powerupEffectTimer; // how long the powerup takes effect
     Uint8                   bonusPoints;        // bonusPoints for bonus points active powerup
     float                   dizzyTimer;
-    float                   knockdownTimer;
 } PlayerData;
 
 /**
@@ -96,9 +95,9 @@ void player_free(Entity* self);
 /**
  * @brief handles any player input actions
  * @param self the player you are controlling
- * @param outDecision the act the player is about to perform
+ * @param out the act the player is about to perform
  */
-void human_brain(Entity* self, PlayerIntent* outDecision);
+void human_brain(Entity* self, PlayerIntent* out);
 
 void player_states_update(Entity* self, const PlayerIntent* in);
 
