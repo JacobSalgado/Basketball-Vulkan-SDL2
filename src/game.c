@@ -36,6 +36,7 @@
 #include "powerup.h"
 #include "hazard.h"
 #include "mascot.h"
+#include "player_ai.h"
 
 extern int __DEBUG;
 
@@ -65,6 +66,10 @@ int main(int argc,char *argv[])
 
     // entities
     Entity* player;
+    Entity* player_ai_1;
+    Entity* player_ai_2;
+    Entity* player_ai_3;
+
     Entity* basketball;
     Entity* backboard;
 
@@ -119,7 +124,11 @@ int main(int argc,char *argv[])
         courtBounds = gfc_box(-100, -60, 0, 200, 120, 2);
     }
 
-    player = player_new();
+    player = player_new(0, human_brain, gfc_vector3d(-10,0,15));
+    player_ai_1 = player_new(0, ai_brain, gfc_vector3d(-10,0,15));
+    player_ai_2 = player_new(0, ai_brain, gfc_vector3d(30,0,15));
+    player_ai_3 = player_new(0, ai_brain, gfc_vector3d(10,0,15));
+
     basketball = basketball_new();
     backboard = backboard_new();
 
@@ -149,10 +158,17 @@ int main(int argc,char *argv[])
         entity_system_think();
         entity_system_update(GAME_DELTA_TIME);
         collision_boundary(player, courtBounds);
+        collision_boundary(player_ai_1, courtBounds);
+        collision_boundary(player_ai_2, courtBounds);
+        collision_boundary(player_ai_3, courtBounds);
+
         collision_boundary(basketball, courtBounds);
         collision_boundary(backboard, courtBounds);
 
         entity_check_collisions(player);
+        entity_check_collisions(player_ai_1);
+        entity_check_collisions(player_ai_2);
+        entity_check_collisions(player_ai_3);
 
         //camera updates
         gfc_matrix4_view(

@@ -14,6 +14,7 @@ typedef struct Entity_S Entity; // for parent entity within Entity struct
 typedef enum
 {
     ENTITY_TYPE_PLAYER,
+    ENTITY_TYPE_TEAMMATE,
     ENTITY_TYPE_OPPONENT,
     ENTITY_TYPE_BASKETBALL,
     ENTITY_TYPE_BACKBOARD,

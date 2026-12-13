@@ -5,22 +5,67 @@
 
 #include "powerup.h"
 
+#define PS_STACK_MAX 4
+
 typedef enum
 {
-    IDLE,
-    MOVING,
-    JUMPING,
-    STUNNED
+    PS_IDLE,
+    PS_MOVING,
+    PS_JUMPING,
+    PS_SHOOTING,
+    PS_GUARDING,
+    PS_CONTESTING, // jumping for a block
+    PS_STEAL_RECOVERY,
+    PS_STUNNED,
+    PS_KNOCKED_DOWN
 } PlayerState;
+
+typedef struct
+{
+    PlayerState state; // how long player is in the state
+    float       timer; // seconds left in the state
+} StateEntry;
+
+typedef struct
+{
+    StateEntry entries[PS_STACK_MAX];
+    int        top;
+} StateStack;
+
+typedef struct {
+    GFC_Vector2D move;
+    Uint8 jump, shoot, pass, steal, block, turbo;
+} PlayerIntent;
+
+typedef enum
+{
+    AIM_NONE,
+    AIM_LOOSE_BALL,
+    AIM_OFF_NOBALL,
+    AIM_OFF_BALL,
+    AIM_DEFENSE
+} AIMode;
+
+typedef struct
+{
+    AIMode          mode;
+    Entity*         guarding;
+    GFC_Vector3D    targetPos;
+    float           decisionTimer;
+} AIState;
+
+typedef void (*PlayerBrain)(Entity* self, PlayerIntent* out);
 
 typedef struct PlayerData_S
 {
-    PlayerState             state;          // current action of the player
+    int                     team;
+    StateStack              states;
+    PlayerBrain             brain;
+    AIState                 aiState;            // regular inputs ignored by human players
     PowerupEffectType       activePowerupEffect;
     float                   powerupEffectTimer; // how long the powerup takes effect
     Uint8                   bonusPoints;        // bonusPoints for bonus points active powerup
     float                   dizzyTimer;
-    float                   knockdownTimer;
 } PlayerData;
 
 /**
@@ -50,8 +95,13 @@ void player_free(Entity* self);
 /**
  * @brief handles any player input actions
  * @param self the player you are controlling
+ * @param out the act the player is about to perform
  */
-void player_input(Entity* self);
+void human_brain(Entity* self, PlayerIntent* out);
+
+void player_states_update(Entity* self, const PlayerIntent* in);
+
+PlayerState player_get_state(Entity* self);
 
 /**
  * @brief function for player collision box
@@ -70,6 +120,33 @@ void player_start_dunk(Entity* self, GFC_Vector3D rimPosition);
 
 int player_give_points(Entity* player);
 
+/**
+ * @brief function for player movement
+ * @param self the player to move
+ * @param dir the direction player should move in
+ */
+void player_move(Entity* self, GFC_Vector2D dir, Uint8 turbo);
+
+int player_jump(Entity* self);
+
+int player_shoot(Entity* self);
+
+int player_pass(Entity* self, Entity* target);
+
+int player_steal(Entity* self);
+
+int player_contest(Entity* self);
+
 void player_knockdown(Entity* player);
+
+int player_get_count();
+
+Entity* player_get_by_index(int i);
+
+Entity* player_get_teammate(Entity* self);
+
+Entity* player_get_opponent(Entity* self, int which);
+
+Entity* player_get_controlled();
 
 #endif
