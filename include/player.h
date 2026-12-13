@@ -139,4 +139,14 @@ int player_contest(Entity* self);
 
 void player_knockdown(Entity* player);
 
+int player_get_count();
+
+Entity* player_get_by_index(int i);
+
+Entity* player_get_teammate(Entity* self);
+
+Entity* player_get_opponent(Entity* self, int which);
+
+Entity* player_get_controlled();
+
 #endif

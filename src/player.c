@@ -16,11 +16,14 @@
 #define RECOVERY_MOVE 0.4f // move speed scale during steal recovery
 #define KNOCKDOWN_TIME 2.0f // when player is pushed down
 
+#define MAX_PLAYERS 4
+
 void player_think(Entity* self);
 void player_update(Entity* self, float deltaTime);
 void player_free(Entity* self);
 
-static Entity* _player = NULL;
+static Entity* _players[MAX_PLAYERS] = {0};
+static int _playerCount = 0;
 
 static float moveSpeed = 5; //
 
@@ -64,6 +67,12 @@ static void ps_pop(StateStack* s)
         s->top--;
 }
 
+static int player_team(Entity* e)
+{
+    if (!e) return 0;
+    return ((PlayerData*)e->data)->team;
+}
+
 // 1 means the other team has the ball
 static int player_on_defense(Entity* self)
 {
@@ -102,7 +111,7 @@ PlayerState player_get_state(Entity* self)
     return ps_current(&playerData->states)->state;
 }
 
-Entity* player_new()
+Entity* player_new(int team, PlayerBrain brain, GFC_Vector3D position)
 {
     Entity* self;
     self = entity_new();
@@ -121,18 +130,11 @@ Entity* player_new()
         return NULL;
     }
 
-    ps_reset(&playerData->states, PS_IDLE);
     playerData->activePowerupEffect = POWERUP_NONE;
 
     self->type = ENTITY_TYPE_PLAYER;
     self->model = model_load("models/player.model");
     self->parent = NULL;
-
-    // has no parent entity so world and local positions are the same thing for the player
-    self->localPosition = gfc_vector3d(0,0,15);
-    self->localRotation = gfc_vector3d(0,90,0);
-    self->velocity = gfc_vector3d(0,0,0);
-    self->localScale = gfc_vector3d(2.5,2.5,2.5);
 
     self->color = GFC_COLOR_WHITE;
 
@@ -144,9 +146,21 @@ Entity* player_new()
     self->update = player_update;
     self->free = player_free;
 
-    playerData->brain = human_brain;
+    playerData->team = team;
+    playerData->brain = brain ? brain: ai_brain;
+    ps_reset(&playerData->states, PS_IDLE);
 
-    _player = self;
+    // has no parent entity so world and local positions are the same thing for the player
+    //self->localPosition = gfc_vector3d(0,0,15);
+    self->localPosition = position;
+    self->localRotation = gfc_vector3d(0,90,0);
+    self->velocity = gfc_vector3d(0,0,0);
+    self->localScale = gfc_vector3d(2.5,2.5,2.5);
+
+    if (_playerCount < MAX_PLAYERS)
+        _players[_playerCount++] = self;
+    else
+        slog("CANNOT CREATE MORE PLAYERS, FULL");
 
     slog("player created!!");
     return self;
@@ -295,6 +309,20 @@ void player_states_update(Entity* self, const PlayerIntent* in)
 void player_free(Entity* self)
 {
     if (!self) return;
+    int i;
+
+    for (i = 0; i < _playerCount; i++)
+    {
+        if (_players[i] != self) continue;
+        _players[i] = _players[--_playerCount]; // -- decrements first
+        _players[_playerCount] = NULL;
+        break;
+    }
+    /*if (self->data)
+    {
+        free(self->data);
+        self->data = NULL;
+    }*/
 }
 
 void human_brain(Entity* self, PlayerIntent* out)
@@ -327,7 +355,7 @@ Uint8 player_has_ball(Entity* self)
 
 Entity* player_get()
 {
-    return _player;
+    return player_get_controlled();
 }
 
 void player_set_powerup(Entity* self, PowerupEffectType type, float duration)
@@ -441,4 +469,43 @@ void player_knockdown(Entity* self)
     self->velocity.x = 0;
     self->velocity.y = 0;
     ps_push(&playerData->states, PS_KNOCKED_DOWN, KNOCKDOWN_TIME);
+}
+
+Entity* player_get_teammate(Entity* self)
+{
+    if (!self) return NULL;
+
+    int i;
+    for (i = 0; i < _playerCount; i++)
+    {
+        if (_players[i] != self && player_team(_players[i]) == player_team(self))
+            return _players[i];
+    }
+    return NULL;
+}
+
+Entity* player_get_opponent(Entity* self, int which)
+{
+    int i;
+    int found = 0;
+
+    for (i = 0; i < _playerCount; i++)
+    {
+       if (player_team(_players[i]) == player_team(self)) continue;
+       if (found == which)
+           return _players[i];
+       found++;
+    }
+    return NULL;
+}
+
+Entity* player_get_controlled()
+{
+    int i;
+    for (i = 0; i < _playerCount; i++)
+    {
+        if (((PlayerData*)_players[i]->data)->brain == human_brain)
+            return _players[i];
+    }
+    return NULL;
 }
