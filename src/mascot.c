@@ -66,19 +66,25 @@ void mascot_think(Entity* self)
     MascotData* mascotData;
     if (!self || !self->data) return;
     mascotData = (MascotData*) self->data;
+    int i;
 
-    Entity* player = player_get();
-    if (mascotData->state != MASCOT_CHARGING || mascotData->hitPlayer || !player) return;
-    if (!check_entity_collision(self, player)) return;
+    //Entity* player = player_get();
+    //if (!check_entity_collision(self, player)) return;
     // TODO: invincibility check here later
-
-    mascotData->hitPlayer = 1;
-    player_knockdown(player);
-    if (player_has_ball(player))
+    for (i = 0; i < player_get_count(); i++)
     {
-        ball_detach(get_game_ball());
+        Entity* player = player_get_by_index(i);
+        if (mascotData->state != MASCOT_CHARGING || mascotData->hitPlayer || !player) return;
+        if (player && check_entity_collision(self, player))
+        {
+            mascotData->hitPlayer = 1;
+            player_knockdown(player);
+            if (player_has_ball(player))
+            {
+                ball_detach(get_game_ball());
+            }
+        }
     }
-
 }
 
 void mascot_update(Entity* self, float deltaTime)

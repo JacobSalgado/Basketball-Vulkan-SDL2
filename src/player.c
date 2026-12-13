@@ -77,6 +77,8 @@ static int player_team(Entity* e)
 static int player_on_defense(Entity* self)
 {
     Entity* owner = ball_get_owner(get_game_ball());
+    if (!self || !self->data || !owner || !owner->data) return 0;
+    return player_team(owner) != player_team(self);
 }
 
 static void player_apply_modifier(Entity* self, PlayerIntent* intent)
@@ -508,4 +510,15 @@ Entity* player_get_controlled()
             return _players[i];
     }
     return NULL;
+}
+
+int player_get_count()
+{
+    return _playerCount;
+}
+
+Entity* player_get_by_index(int i)
+{
+    if (i < 0 || i >= _playerCount) return NULL;
+    return _players[i];
 }
