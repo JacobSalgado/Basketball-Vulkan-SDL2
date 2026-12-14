@@ -58,3 +58,9 @@ gf3d
 # extra ignores for lsp client
 *.idx
 
+# specific win files
+win/.vs/
+win/**/*.obj
+win/**/*.pdb
+win/**/*.ilk
+win/**/*.vcxproj.user
