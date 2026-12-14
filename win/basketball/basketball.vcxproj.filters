@@ -240,6 +240,9 @@
     <ClCompile Include="..\..\gfc\src\gfc_text.c">
       <Filter>Source Files\gfc</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\player_ai.c">
+      <Filter>Source Files\gf3d</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\..\include\backboard.h">
@@ -439,6 +442,9 @@
     </ClInclude>
     <ClInclude Include="..\..\gfc\simple_logger\include\simple_logger.h">
       <Filter>Header Files\simple_logger</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\player_ai.h">
+      <Filter>Header Files\gf3d</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

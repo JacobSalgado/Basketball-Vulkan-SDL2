@@ -24,6 +24,7 @@ void player_free(Entity* self);
 
 static Entity* _players[MAX_PLAYERS] = {0};
 static int _playerCount = 0;
+static int _possessionTeam = -1;
 
 static float moveSpeed = 5; //
 
@@ -138,13 +139,6 @@ Entity* player_new(int team, PlayerBrain brain, GFC_Vector3D position)
     self->model = model_load("models/player.model");
     self->parent = NULL;
 
-
-    // has no parent entity so world and local positions are the same thing for the player
-    self->localPosition = gfc_vector3d(0,0,15);
-    self->localRotation = gfc_vector3d(0,0,0); // the y needs to be set to 90 in ubuntu, 0 on windows
-    self->velocity = gfc_vector3d(0,0,0);
-    self->localScale = gfc_vector3d(2.5,2.5,2.5);
-
     self->color = GFC_COLOR_WHITE;
 
     self->hidden = 0;
@@ -162,7 +156,7 @@ Entity* player_new(int team, PlayerBrain brain, GFC_Vector3D position)
     // has no parent entity so world and local positions are the same thing for the player
     //self->localPosition = gfc_vector3d(0,0,15);
     self->localPosition = position;
-    self->localRotation = gfc_vector3d(0,90,0);
+    self->localRotation = gfc_vector3d(0,0,0); // the y needs to be set to 90 in ubuntu, 0 on windows
     self->velocity = gfc_vector3d(0,0,0);
     self->localScale = gfc_vector3d(2.5,2.5,2.5);
 
