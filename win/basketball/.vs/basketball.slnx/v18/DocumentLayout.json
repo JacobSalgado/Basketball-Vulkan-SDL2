@@ -1,0 +1,178 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\thefl\\git\\School\\game-programming\\Basketball-Vulkan-SDL2\\win\\basketball\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{03CCDEAA-2411-49AE-9634-38D091727CDA}|basketball.vcxproj|C:\\Users\\thefl\\git\\School\\game-programming\\Basketball-Vulkan-SDL2\\.gitignore||{3B902123-F8A7-4915-9F01-361F908088D0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{03CCDEAA-2411-49AE-9634-38D091727CDA}|basketball.vcxproj|C:\\Users\\thefl\\git\\School\\game-programming\\Basketball-Vulkan-SDL2\\include\\basketball.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{03CCDEAA-2411-49AE-9634-38D091727CDA}|basketball.vcxproj|C:\\Users\\thefl\\git\\School\\game-programming\\Basketball-Vulkan-SDL2\\src\\basketball.c||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{03CCDEAA-2411-49AE-9634-38D091727CDA}|basketball.vcxproj|C:\\Users\\thefl\\git\\School\\game-programming\\Basketball-Vulkan-SDL2\\src\\player.c||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{03CCDEAA-2411-49AE-9634-38D091727CDA}|basketball.vcxproj|C:\\Users\\thefl\\git\\School\\game-programming\\Basketball-Vulkan-SDL2\\include\\player.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{03CCDEAA-2411-49AE-9634-38D091727CDA}|basketball.vcxproj|C:\\Users\\thefl\\git\\School\\game-programming\\Basketball-Vulkan-SDL2\\src\\game.c||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{03CCDEAA-2411-49AE-9634-38D091727CDA}|basketball.vcxproj|C:\\Users\\thefl\\git\\School\\game-programming\\Basketball-Vulkan-SDL2\\src\\player_ai.c||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{03CCDEAA-2411-49AE-9634-38D091727CDA}|basketball.vcxproj|C:\\Users\\thefl\\git\\School\\game-programming\\Basketball-Vulkan-SDL2\\include\\player_ai.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{03CCDEAA-2411-49AE-9634-38D091727CDA}|basketball.vcxproj|C:\\Users\\thefl\\git\\School\\game-programming\\Basketball-Vulkan-SDL2\\config\\setup.cfg||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{03CCDEAA-2411-49AE-9634-38D091727CDA}|basketball.vcxproj|C:\\Users\\thefl\\git\\School\\game-programming\\Basketball-Vulkan-SDL2\\config\\font.cfg||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 6,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "basketball.h",
+              "DocumentMoniker": "C:\\Users\\thefl\\git\\School\\game-programming\\Basketball-Vulkan-SDL2\\include\\basketball.h",
+              "RelativeDocumentMoniker": "..\\..\\include\\basketball.h",
+              "ToolTip": "C:\\Users\\thefl\\git\\School\\game-programming\\Basketball-Vulkan-SDL2\\include\\basketball.h",
+              "RelativeToolTip": "..\\..\\include\\basketball.h",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAsAAAAJAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
+              "WhenOpened": "2026-12-14T04:54:19.876Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "basketball.c",
+              "DocumentMoniker": "C:\\Users\\thefl\\git\\School\\game-programming\\Basketball-Vulkan-SDL2\\src\\basketball.c",
+              "RelativeDocumentMoniker": "..\\..\\src\\basketball.c",
+              "ToolTip": "C:\\Users\\thefl\\git\\School\\game-programming\\Basketball-Vulkan-SDL2\\src\\basketball.c",
+              "RelativeToolTip": "..\\..\\src\\basketball.c",
+              "ViewState": "AgIAALcBAAAAAAAAAAAmwNoBAAAlAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000423|",
+              "WhenOpened": "2026-12-14T04:53:55.102Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "player.h",
+              "DocumentMoniker": "C:\\Users\\thefl\\git\\School\\game-programming\\Basketball-Vulkan-SDL2\\include\\player.h",
+              "RelativeDocumentMoniker": "..\\..\\include\\player.h",
+              "ToolTip": "C:\\Users\\thefl\\git\\School\\game-programming\\Basketball-Vulkan-SDL2\\include\\player.h",
+              "RelativeToolTip": "..\\..\\include\\player.h",
+              "ViewState": "AgIAAB4AAAAAAAAAAAAAAD8AAAAmAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
+              "WhenOpened": "2026-12-14T04:50:40.981Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "player_ai.c",
+              "DocumentMoniker": "C:\\Users\\thefl\\git\\School\\game-programming\\Basketball-Vulkan-SDL2\\src\\player_ai.c",
+              "RelativeDocumentMoniker": "..\\..\\src\\player_ai.c",
+              "ToolTip": "C:\\Users\\thefl\\git\\School\\game-programming\\Basketball-Vulkan-SDL2\\src\\player_ai.c",
+              "RelativeToolTip": "..\\..\\src\\player_ai.c",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAkAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000423|",
+              "WhenOpened": "2026-12-14T03:40:40.546Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "player_ai.h",
+              "DocumentMoniker": "C:\\Users\\thefl\\git\\School\\game-programming\\Basketball-Vulkan-SDL2\\include\\player_ai.h",
+              "RelativeDocumentMoniker": "..\\..\\include\\player_ai.h",
+              "ToolTip": "C:\\Users\\thefl\\git\\School\\game-programming\\Basketball-Vulkan-SDL2\\include\\player_ai.h",
+              "RelativeToolTip": "..\\..\\include\\player_ai.h",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
+              "WhenOpened": "2026-12-14T03:39:42.227Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "game.c",
+              "DocumentMoniker": "C:\\Users\\thefl\\git\\School\\game-programming\\Basketball-Vulkan-SDL2\\src\\game.c",
+              "RelativeDocumentMoniker": "..\\..\\src\\game.c",
+              "ToolTip": "C:\\Users\\thefl\\git\\School\\game-programming\\Basketball-Vulkan-SDL2\\src\\game.c",
+              "RelativeToolTip": "..\\..\\src\\game.c",
+              "ViewState": "AgIAAGoAAAAAAAAAAAAawH4AAAA5AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000423|",
+              "WhenOpened": "2026-12-14T03:35:34.001Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": ".gitignore",
+              "DocumentMoniker": "C:\\Users\\thefl\\git\\School\\game-programming\\Basketball-Vulkan-SDL2\\.gitignore",
+              "RelativeDocumentMoniker": "..\\..\\.gitignore",
+              "ToolTip": "C:\\Users\\thefl\\git\\School\\game-programming\\Basketball-Vulkan-SDL2\\.gitignore",
+              "RelativeToolTip": "..\\..\\.gitignore",
+              "ViewState": "AgIAACEAAAAAAAAAAAAAADsAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001001|",
+              "WhenOpened": "2026-11-21T19:13:53.614Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "setup.cfg",
+              "DocumentMoniker": "C:\\Users\\thefl\\git\\School\\game-programming\\Basketball-Vulkan-SDL2\\config\\setup.cfg",
+              "RelativeDocumentMoniker": "..\\..\\config\\setup.cfg",
+              "ToolTip": "C:\\Users\\thefl\\git\\School\\game-programming\\Basketball-Vulkan-SDL2\\config\\setup.cfg",
+              "RelativeToolTip": "..\\..\\config\\setup.cfg",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABsAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001001|",
+              "WhenOpened": "2026-11-21T19:11:08.071Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "font.cfg",
+              "DocumentMoniker": "C:\\Users\\thefl\\git\\School\\game-programming\\Basketball-Vulkan-SDL2\\config\\font.cfg",
+              "RelativeDocumentMoniker": "..\\..\\config\\font.cfg",
+              "ToolTip": "C:\\Users\\thefl\\git\\School\\game-programming\\Basketball-Vulkan-SDL2\\config\\font.cfg",
+              "RelativeToolTip": "..\\..\\config\\font.cfg",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAYAAAAWAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001001|",
+              "WhenOpened": "2026-11-21T19:10:34.144Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "player.c",
+              "DocumentMoniker": "C:\\Users\\thefl\\git\\School\\game-programming\\Basketball-Vulkan-SDL2\\src\\player.c",
+              "RelativeDocumentMoniker": "..\\..\\src\\player.c",
+              "ToolTip": "C:\\Users\\thefl\\git\\School\\game-programming\\Basketball-Vulkan-SDL2\\src\\player.c",
+              "RelativeToolTip": "..\\..\\src\\player.c",
+              "ViewState": "AgIAAEsAAAAAAAAAAAAAAGcAAAAQAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000423|",
+              "WhenOpened": "2026-11-21T19:03:27.583Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

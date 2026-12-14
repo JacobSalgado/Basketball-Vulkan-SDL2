@@ -1,0 +1,14 @@
+{
+    "version": 1,
+    "revision": 0,
+    "rules": [
+        {
+            "primary-output": "basketball\\x64\\Debug\\simple_json.obj",
+            "outputs": [
+                "basketball\\x64\\Debug\\simple_json.h.obj.dt.module.json",
+                "basketball\\x64\\Debug\\simple_json.h.obj.dt.d.json"
+            ],
+            "requires": []
+        }
+    ]
+}

@@ -1,0 +1,14 @@
+{
+    "version": 1,
+    "revision": 0,
+    "rules": [
+        {
+            "primary-output": "C:\\Users\\thefl\\git\\School\\game-programming\\Basketball-Vulkan-SDL2\\win\\basketball\\obj\\x64\\Debug\\player_ai.obj",
+            "outputs": [
+                "C:\\Users\\thefl\\git\\School\\game-programming\\Basketball-Vulkan-SDL2\\win\\basketball\\obj\\x64\\Debug\\player_ai.h.obj.dt.module.json",
+                "C:\\Users\\thefl\\git\\School\\game-programming\\Basketball-Vulkan-SDL2\\win\\basketball\\obj\\x64\\Debug\\player_ai.h.obj.dt.d.json"
+            ],
+            "requires": []
+        }
+    ]
+}

@@ -24,6 +24,7 @@ void player_free(Entity* self);
 
 static Entity* _players[MAX_PLAYERS] = {0};
 static int _playerCount = 0;
+static int _possessionTeam = -1;
 
 static float moveSpeed = 5; //
 
@@ -79,6 +80,35 @@ static int player_on_defense(Entity* self)
     Entity* owner = ball_get_owner(get_game_ball());
     if (!self || !self->data || !owner || !owner->data) return 0;
     return player_team(owner) != player_team(self);
+}
+
+static void player_swap_control(Entity* fromPlayer, Entity* toPlayer)
+{
+    PlayerData* fromPlayerData = (PlayerData*)fromPlayer->data;
+    PlayerData* toPlayerData = (PlayerData*)toPlayer->data;
+    PlayerBrain temporary = fromPlayerData->brain;
+
+    fromPlayerData->brain = toPlayerData->brain;
+    toPlayerData->brain = temporary;
+
+    fromPlayerData->aiState.mode = AIM_NONE; // force a clean mode entry 
+    toPlayerData->aiState.mode = AIM_NONE;
+}
+
+void player_on_ball_owner_changed(Entity* newOwner)
+{
+    if (!newOwner) return NULL;
+
+    Entity* human = player_get_controlled();
+    Entity* teammate;
+    int newTeam;
+}
+
+static float player_dist(Entity* a, Entity* b)
+{
+    float dx = a->localPosition.x - b->localPosition.x;
+    float dy = a->localPosition.y - b->localPosition.y;
+    return sqrtf(dx * dx + dy * dy);
 }
 
 static void player_apply_modifier(Entity* self, PlayerIntent* intent)
@@ -440,7 +470,19 @@ int player_shoot(Entity* self)
 
 int player_pass(Entity* self, Entity* target)
 {
-    return 0;
+    PlayerState targetState;
+    if (!self || !player_has_ball(self)) return 0;
+
+    if (!target)
+        target = player_get_teammate(self);
+    if (!target)
+        return 0;
+
+    targetState = player_get_state(target);
+    if (targetState == PS_KNOCKED_DOWN || targetState == PS_STUNNED) return 0; // don't pass to someone who can't catch
+
+    ball_pass(get_game_ball(), self, target); // release + send toward the receiver; owner becomes NULL in flight
+    return 1;
 }
 
 int player_steal(Entity* self)

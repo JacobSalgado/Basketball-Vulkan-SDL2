@@ -9,6 +9,7 @@ typedef enum
     HELD,
     DRIBBLING,
     AIR,
+    PASS,
     SCORED
 } BasketballState;
 
@@ -17,6 +18,7 @@ typedef struct BallData_S
     BasketballState     state;          // current action of the basketball
     Entity*             owner;          // which player currently has the ball
     Entity*             shooter;        // which player just shot the ball
+    Entity*             passTime;
     float               radius;         // radius of the ball
     float               restitution;    // how much energy an object keeps after a collision
     float               handHeight;     // y-axis offset for where the ball should be placed
@@ -27,6 +29,7 @@ typedef struct BallData_S
     GFC_Vector3D        launchVelocity;
     GFC_Vector3D        rimPosition;
     float               airTime;
+    float               passTime;
     float               backspin;
     Uint8               madeShot;
     float               scoredTimer;
