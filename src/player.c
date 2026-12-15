@@ -13,6 +13,8 @@
 
 #define TURBO_MULT 1.5f
 #define STEAL_LOCKOUT 0.6f // seconds after a missed steal
+#define STEAL_RANGE 3.0f
+#define STEAL_CHANCE 35
 #define RECOVERY_MOVE 0.4f // move speed scale during steal recovery
 #define KNOCKDOWN_TIME 2.0f // when player is pushed down
 
@@ -21,9 +23,11 @@
 void player_think(Entity* self);
 void player_update(Entity* self, float deltaTime);
 void player_free(Entity* self);
+static float player_dist(Entity* a, Entity* b);
 
 static Entity* _players[MAX_PLAYERS] = {0};
 static int _playerCount = 0;
+static int _possessionTeam = -1;
 
 static float moveSpeed = 5; //
 
@@ -81,6 +85,38 @@ static int player_on_defense(Entity* self)
     return player_team(owner) != player_team(self);
 }
 
+static void player_swap_control(Entity* fromPlayer, Entity* toPlayer)
+{
+    PlayerData* fromPlayerData = (PlayerData* ) fromPlayer->data;
+    PlayerData* toPlayerData = (PlayerData* ) toPlayer->data;
+    PlayerBrain temporary = fromPlayerData->brain;
+
+    fromPlayerData->brain = toPlayerData->brain;
+    toPlayerData->brain = temporary;
+    fromPlayerData->aiState.mode = AIM_NONE;
+    toPlayerData->aiState.mode = AIM_NONE;
+}
+
+void player_on_ball_owner_changed(Entity* newOwner)
+{
+    Entity* human = player_get_controlled();
+    Entity* teammate;
+    int newTeam;
+
+    if (!human || !newOwner || !newOwner->data) return;
+    newTeam = player_team(newOwner);
+
+    if (newTeam == player_team(human))
+        player_swap_control(human, newOwner);
+    else if (newTeam != _possessionTeam)
+    {
+        teammate = player_get_teammate(human);
+        if (teammate && player_dist(teammate, newOwner) < player_dist(human, newOwner))
+            player_swap_control(human, teammate);
+    }
+    _possessionTeam = newTeam;
+}
+
 static void player_apply_modifier(Entity* self, PlayerIntent* intent)
 {
     if (!self || !self->data || !intent) return;
@@ -103,6 +139,13 @@ static PlayerState player_ground_state(Entity* self, const PlayerIntent* in)
         return PS_MOVING;
 
     return PS_IDLE;
+}
+
+static float player_dist(Entity* a, Entity* b)
+{
+    float dx = a->localPosition.x - b->localPosition.x;
+    float dy = a->localPosition.y - b->localPosition.y;
+    return sqrtf(dx * dx + dy * dy);
 }
 
 PlayerState player_get_state(Entity* self)
@@ -232,6 +275,10 @@ void player_update(Entity* self, float deltaTime)
     StateEntry* currentState = ps_current(&playerData->states);
     if (currentState->timer > 0)
         currentState->timer -= deltaTime;
+
+    // countdonw for ai player to make decisions
+    if (playerData->aiState.decisionTimer > 0)
+        playerData->aiState.decisionTimer -= deltaTime;
 
     //slog("player worldPosition: %f %f %f", self->worldPosition.x, self->worldPosition.y, self->worldPosition.z);
     //slog("player localPosition: %f %f %f", self->localPosition.x, self->localPosition.y, self->localPosition.z);
@@ -447,11 +494,33 @@ int player_shoot(Entity* self)
 
 int player_pass(Entity* self, Entity* target)
 {
-    return 0;
+    PlayerState targetState;
+    if (!self || !player_has_ball(self))
+        return 0;
+    if (!target)
+        target = player_get_teammate(self);
+    if (!target) return 0;
+
+    targetState = player_get_state(target);
+    if (targetState == PS_KNOCKED_DOWN || targetState == PS_STUNNED)
+        return 0; // don't pass to someone who can't catch
+
+    //ball_pass(get_game_ball(), self, target); // release + send toward the receiver
+    return 1;
 }
 
 int player_steal(Entity* self)
 {
+    Entity* owner = ball_get_owner(get_game_ball());
+    if (!self || !owner || !player_on_defense(self)) return 0;
+    if (player_dist(self, owner) > STEAL_RANGE) return 0;
+    if (player_has_powerup(owner, POWERUP_INVINCIBILITY)) return 0;
+
+    if (rand() % 100 >= STEAL_CHANCE) return 0;
+
+    //ball_set_owner(get_game_ball(), self); // switch owner
+    return 1;
+
     return 0;
 }
 

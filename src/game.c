@@ -37,6 +37,7 @@
 #include "hazard.h"
 #include "mascot.h"
 #include "player_ai.h"
+#include "audio.h"
 
 extern int __DEBUG;
 
@@ -93,6 +94,9 @@ int main(int argc,char *argv[])
     gfc_action_init(1024);
     //gf3d init
     gf3d_vgraphics_init("config/setup.cfg");
+
+    audio_init(256, 1, 1);
+
     gf2d_font_init("config/font.cfg");
     gf2d_actor_init(1000);
 
@@ -126,8 +130,8 @@ int main(int argc,char *argv[])
 
     player = player_new(0, human_brain, gfc_vector3d(-10,0,15));
     player_ai_1 = player_new(0, ai_brain, gfc_vector3d(-10,0,15));
-    player_ai_2 = player_new(0, ai_brain, gfc_vector3d(30,0,15));
-    player_ai_3 = player_new(0, ai_brain, gfc_vector3d(10,0,15));
+    player_ai_2 = player_new(1, ai_brain, gfc_vector3d(30,0,15));
+    player_ai_3 = player_new(1, ai_brain, gfc_vector3d(10,0,15));
 
     basketball = basketball_new();
     backboard = backboard_new();
@@ -138,6 +142,9 @@ int main(int argc,char *argv[])
     mascot = mascot_new();
     deadzoneHazard = hazard_new(HAZARD_DEADSPOT, gfc_vector3d(70, -37, 5));
     dizzyHazard = hazard_new(HAZARD_DIZZY, gfc_vector3d(-50, -100, 5));
+
+    int song = audio_load_music("audio/menu.mp3");
+    audio_play_music(song);
 
     //ball_attach(basketball, player);
 

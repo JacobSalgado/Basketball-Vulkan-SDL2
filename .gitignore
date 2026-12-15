@@ -84,3 +84,5 @@ win/basketball/Release/
 Thumbs.db
 desktop.ini
 
+# ignoring audio files since I dont own them
+audio/
