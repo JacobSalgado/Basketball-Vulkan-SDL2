@@ -5,11 +5,10 @@
 
 typedef struct
 {
+    GFC_TextLine name;      // name of the level/court spawned
     Model*      courtModel;
-    GFC_Vector3D        courtPosition;
-    GFC_Vector3D        courtRotation;
-    GFC_Vector3D        courtScale;
-    GFC_Box     bounds;         // level bounds so player can't escape
+    GFC_Box     bounds;
+    int         music;
     SJson*      entitiesJson;
     SJson*      _json;
 } Level;

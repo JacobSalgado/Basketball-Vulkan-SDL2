@@ -15,6 +15,7 @@ typedef enum
 
 typedef struct Hazard_S
 {
+    const char*         name;
     const char          *model;     // model of the hazard
     float               duration;   // seconds the hazard lasts
 } Hazard;
