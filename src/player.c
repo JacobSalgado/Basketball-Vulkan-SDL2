@@ -689,3 +689,13 @@ Entity* player_get_by_index(int i)
     if (i < 0 || i >= _playerCount) return NULL;
     return _players[i];
 }
+
+int player_get_team(Entity* self)
+{
+    return player_team(self);
+}
+
+int player_is_human(Entity* self)
+{
+    return 0;
+}

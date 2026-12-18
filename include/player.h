@@ -77,7 +77,7 @@ typedef struct PlayerData_S
  * @brief allocates space for a new player entity
  * @return pointer to player, NULL if error
  */
-Entity* player_new();
+Entity* player_new(int team, PlayerBrain brain, GFC_Vector3D position);
 
 /**
  * @brief actions the player should do
@@ -157,6 +157,10 @@ Entity* player_get_teammate(Entity* self);
 Entity* player_get_opponent(Entity* self, int which);
 
 Entity* player_get_controlled();
+
+int player_get_team(Entity* self);
+
+int player_is_human(Entity* self);
 
 
 #endif
