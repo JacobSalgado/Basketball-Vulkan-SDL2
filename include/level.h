@@ -2,6 +2,9 @@
 #define __LEVEL_H__
 
 #include "gfc_primitives.h"
+#include "gfc_text.h"
+#include "simple_json.h"
+#include "model.h"
 
 typedef struct
 {

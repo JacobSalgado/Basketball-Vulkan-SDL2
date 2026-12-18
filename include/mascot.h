@@ -12,6 +12,7 @@ typedef enum
 typedef struct
 {
     MascotState         state;
+    float               speed;
     float               timer;
     float               distanceLeft;
     GFC_Vector3D        startPosition;
@@ -20,7 +21,7 @@ typedef struct
     Uint8               hitPlayer;
 } MascotData;
 
-Entity* mascot_new();
+Entity* mascot_new(GFC_Vector3D start, GFC_Vector3D end, float wait, float speed);
 
 void mascot_think(Entity* self);
 

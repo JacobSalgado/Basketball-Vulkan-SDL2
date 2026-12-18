@@ -13,9 +13,19 @@ static int _hazardCount = 0;
 
 static const Hazard _hazardManager[MAX_HAZARDS_ON_COURT] =
 {
-    [HAZARD_DEADSPOT] = {"models/hazard.model", 30.0f},
-    [HAZARD_DIZZY] = {"models/hazard.model", 10.0f},
+    [HAZARD_DEADSPOT] = { .name="dead_spot", .model="models/hazard.model", .duration=30.0f},
+    [HAZARD_DIZZY] = { .name="dizzy", .model="models/hazard.model", .duration=10.0f},
+    [HAZARD_SLIPPERY] = {.name="slippery", .model="models/hazard.model", .duration=5.0f}
 };
+
+HazardType hazard_type_from_name(const char* name)
+{
+    if (!name) return HAZARD_MAX;
+    for (int i = 0; i < HAZARD_MAX; i++)
+        if (_hazardManager[i].name && strcmp(_hazardManager[i].name, name) == 0)
+            return (HazardType)i;
+    return HAZARD_MAX; // aka not found
+}
 
 Entity* hazard_new(HazardType type, GFC_Vector3D position)
 {

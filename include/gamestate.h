@@ -17,9 +17,9 @@ typedef struct
     void (*draw)(void);
 } GameStateDef;
 
-void gamestate_init(GameStateStatus start);
+void gamestate_init(GameState start);
 
-void gamestate_request(GameStateStatus next);
+void gamestate_request(GameState next);
 
 void gamestate_update(float deltaTime);
 

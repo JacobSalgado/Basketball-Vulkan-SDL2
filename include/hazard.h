@@ -7,7 +7,6 @@ typedef enum
 {
     HAZARD_DEADSPOT,        // low restituion
     HAZARD_DIZZY,          // reverses player inputs so they're in a daze
-    HAZARD_MASCOT,
     HAZARD_SLIPPERY,
     HAZARD_COLD,             // shooting from a specific spot raises the make threshold making it more difficult to make a shot
     HAZARD_MAX
@@ -25,6 +24,8 @@ typedef struct
     HazardType              type;
     Uint8                   active;
 } HazardData;
+
+HazardType hazard_type_from_name(const char* name);
 
 /**
  * @brief creates a brand new

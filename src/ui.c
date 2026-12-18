@@ -1,5 +1,7 @@
 #include "simple_logger.h"
 
+#include "gf2d_font.h"
+
 #include "ui.h"
 
 void ui_text(const char* text, float x, float y, GFC_Color color)

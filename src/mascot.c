@@ -7,7 +7,7 @@
 
 #include "mascot.h"
 
-Entity* mascot_new()
+Entity* mascot_new(GFC_Vector3D start, GFC_Vector3D end, float wait, float speed)
 {
     Entity* self;
     self = entity_new();
@@ -26,7 +26,10 @@ Entity* mascot_new()
         return NULL;
     }
     mascotData->state = MASCOT_WAITING;
-    mascotData->timer = 10.0f;
+    mascotData->speed = speed > 0 ? speed: 15.0f;
+    mascotData->timer = wait > 0 ? wait : 10.0f;
+    mascotData->startPosition = start;
+    mascotData->endPosition = end;
 
     // data from court model so mascot knows how big court is and where to start
     GFC_Box court = collision_get_court();
@@ -68,22 +71,23 @@ void mascot_think(Entity* self)
     mascotData = (MascotData*) self->data;
     int i;
 
+    if (mascotData->state != MASCOT_CHARGING || mascotData->hitPlayer) return;
+
     //Entity* player = player_get();
     //if (!check_entity_collision(self, player)) return;
     // TODO: invincibility check here later
     for (i = 0; i < player_get_count(); i++)
     {
         Entity* player = player_get_by_index(i);
-        if (mascotData->state != MASCOT_CHARGING || mascotData->hitPlayer || !player) return;
-        if (player && check_entity_collision(self, player))
+        if (!player || !check_entity_collision(self, player)) continue;
+
+        mascotData->hitPlayer = 1;
+        player_knockdown(player);
+        if (player_has_ball(player))
         {
-            mascotData->hitPlayer = 1;
-            player_knockdown(player);
-            if (player_has_ball(player))
-            {
-                ball_detach(get_game_ball());
-            }
+            ball_detach(get_game_ball());
         }
+        break;
     }
 }
 

@@ -15,10 +15,10 @@ static void activate(int index)
 {
     switch(index) {
         case 0:
-            gamestate_request(GS_PLAYING);
+            //gamestate_request(GS_PLAYING);
             break;
         case 1:
-            gamestate_quit();
+            //gamestate_quit();
             break;
     }
 }

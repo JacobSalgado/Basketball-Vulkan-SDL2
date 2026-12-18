@@ -1,9 +1,0 @@
-{
-    "level": {
-        "name": "Default Court",
-        "audio": "audio/menu.mp3",
-        "model": "models/court.model",
-        "playerSpawns": [[-5, 0, 0], [-5, 4, 0], [5,0,0], [5, 4,0]],
-        "ballSpawn": [0,0,2],
-    }
-}

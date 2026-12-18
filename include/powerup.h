@@ -16,6 +16,7 @@ typedef enum
 
 typedef struct Powerup_S
 {
+    const char*         name;
     const char          *model;
     float               duration; // seconds the powerup lasts
     float               respawnTime; // seconds before the pickup comes back
@@ -28,6 +29,7 @@ typedef struct
     float                   respawnTimer;
 } PowerupData;
 
+PowerupEffectType powerup_type_from_name(const char* name);
 
 Entity* powerup_new(PowerupEffectType type, GFC_Vector3D position);
 

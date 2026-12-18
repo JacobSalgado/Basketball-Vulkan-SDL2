@@ -3,10 +3,20 @@
 #include "audio.h"
 #include "entity.h"
 #include "player.h"
-#include "ball.h"
+#include "player_ai.h"
+#include "basketball.h"
+#include "mascot.h"
+#include "backboard.h"
 #include "level.h"
 #include "collision.h"
 #include "hazard.h"
+
+static PlayerBrain brain_from_name(const char* name)
+{
+    if (name && strcmp(name, "human") == 0)
+        return human_brain;
+    return ai_brain;
+}
 
 Level* level_load(const char* filename)
 {
@@ -138,6 +148,43 @@ void level_spawn_entities(Level* level)
         GFC_Vector3D position = gfc_vector3d(x,y,z);
 
         if (strcmp(type, "player") == 0)
-            player_new(pos,team);
+        {
+            PlayerBrain brain = brain_from_name(sj_object_get_value_as_string(entity_json, "brain"));
+            player_new(team, brain, position);
+        }
+        else if (strcmp(type, "powerup") == 0)
+        {
+            const char* powerupName = sj_object_get_value_as_string(entity_json, "powerup");
+            PowerupEffectType powerupType = powerup_type_from_name(powerupName);
+            if (powerupType == POWERUP_NONE)
+                slog("UNKNOWN POWERUP");
+            else
+                powerup_new(powerupType, position);
+        }
+        else if (strcmp(type, "hazard") == 0)
+        {
+            const char* hazardName = sj_object_get_value_as_string(entity_json, "hazard");
+            HazardType hazardType = hazard_type_from_name(hazardName);
+            if (hazardType == HAZARD_MAX)
+                slog("UNKNOWN HAZARD");
+            else
+                hazard_new(hazardType, position);
+        }
+        else if (strcmp(type, "mascot") == 0)
+        {
+            float sX = 0, sY = 0, eX = 0, eY = 0, z = 30, wait = 0, speed = 0;
+            sj_object_get_value_as_float(entity_json, "startX", &sX);
+            sj_object_get_value_as_float(entity_json, "startY", &sY);
+            sj_object_get_value_as_float(entity_json, "endX", &eX);
+            sj_object_get_value_as_float(entity_json, "endY", &eY);
+            sj_object_get_value_as_float(entity_json, "z", &z);
+            sj_object_get_value_as_float(entity_json, "wait", &wait);
+            sj_object_get_value_as_float(entity_json, "speed", &speed);
+            mascot_new(gfc_vector3d(sX, sY, z), gfc_vector3d(eX, eY, z), wait, speed);
+        }
+        else if (strcmp(type, "ball") == 0)
+            basketball_new();
+        else if (strcmp(type, "backboard") == 0)
+            backboard_new();
     }
 }

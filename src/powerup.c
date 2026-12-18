@@ -8,9 +8,21 @@
 
 static const Powerup _powerupManager[POWERUP_MAX] =
 {
-    [POWERUP_HOT_HAND] = {"models/hothand.model", 20.0f, 15.0f},
-    [POWERUP_BONUS_POINTS] = {"models/hothand.model", 30.0f, 15.0f},
+    [POWERUP_HOT_HAND] = { .name="hot_hand", .model="models/hothand.model", .duration=20.0f, .respawnTime=15.0f},
+    [POWERUP_SUPERJUMP] = { .name="super_jump", .model="models/hothand.model", .duration=15.0f, .respawnTime=15.0f},
+    [POWERUP_BONUS_POINTS] = { .name="bonus_points", .model="models/hothand.model", .duration=30.0f, .respawnTime=15.0f},
+    [POWERUP_INVINCIBILITY] = { .name="invincibility", .model="models/hothand.model", .duration=10.0f, .respawnTime=20.0f},
+    [POWERUP_SLOW_MOTION] = { .name="slow_motion", .model="models/hothand.model", .duration=20.0f, .respawnTime=15.0f}
 };
+
+PowerupEffectType powerup_type_from_name(const char* name)
+{
+    if (!name) return POWERUP_NONE;
+    for (int i = 0; i < POWERUP_MAX; i++)
+        if (_powerupManager[i].name && strcmp(_powerupManager[i].name, name) == 0)
+            return (PowerupEffectType)i;
+    return POWERUP_NONE;
+}
 
 Entity* powerup_new(PowerupEffectType type, GFC_Vector3D position)
 {
@@ -61,17 +73,20 @@ Entity* powerup_new(PowerupEffectType type, GFC_Vector3D position)
 void powerup_think(Entity* self)
 {
     PowerupData* powerupData;
-    Entity* player = player_get();
-    if (!self || !self->data || !player) return;
+    if (!self || !self->data) return;
     powerupData = (PowerupData*)self->data;
+    if (!powerupData->active) return;
 
-    if (!powerupData->active || !check_entity_collision(player_get(), self)) return;
-
-    slog("powerup touched by player");
-    player_set_powerup(player, powerupData->type, _powerupManager[powerupData->type].duration);
-    powerupData->active = 0;
-    powerupData->respawnTimer = _powerupManager[powerupData->type].respawnTime;
-    self->hidden = 1;
+    for (int i = 0; i < player_get_count(); i++)
+    {
+        Entity* player = player_get_by_index(i);
+        player_set_powerup(player, powerupData->type, _powerupManager[powerupData->type].duration);
+        powerupData->active = 0;
+        powerupData->respawnTimer = _powerupManager[powerupData->type].respawnTime;
+        self->hidden = 1;
+        slog("powerup touched by player");
+        break;
+    }
 }
 
 void powerup_update(Entity* self, float deltaTime)

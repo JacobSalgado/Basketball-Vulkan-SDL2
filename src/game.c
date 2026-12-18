@@ -27,6 +27,7 @@
 
 #include "model.h"
 
+#include "level.h"
 #include "entity.h"
 #include "player.h"
 #include "basketball.h"
@@ -59,30 +60,14 @@ int main(int argc,char *argv[])
     //local variables
     //Sprite *bg;
 
-    Model* court;
-    GFC_Matrix4 courtMat;
-    GFC_Box courtBounds;
+    Level* level;
 
     GFC_Matrix4 *view;
 
-    // entities
-    Entity* player;
-    Entity* player_ai_1;
-    Entity* player_ai_2;
-    Entity* player_ai_3;
-
-    Entity* basketball;
-    Entity* backboard;
-
-    Entity* hotHandPowerup;
-    Entity* bonusPointsPowerup;
-
-    Entity* mascot;
-    Entity* deadzoneHazard;
-    Entity* dizzyHazard;
-
     // score count
     GFC_TextLine scoreText;
+
+    Entity* camera;
 
     //initializtion    
     parse_arguments(argc,argv);
@@ -112,39 +97,18 @@ int main(int argc,char *argv[])
     view = gf3d_vgraphics_get_view_matrix(); // <-- used for rendering the camera view
     //model = model_load("models/dino.model");
 
-    court = model_load("models/court.model");
-    gfc_matrix4_identity(courtMat);
-
-    if (court && court->mesh)
+    //court = model_load("models/court.model");
+    level = level_load("levels/levelone.json");
+    if (!level)
     {
-        courtBounds = court->mesh->bounds;
-        slog("court bounds: pos(%f, %f, %f) size (%f, %f, %f)",
-             courtBounds.x, courtBounds.y, courtBounds.z,
-             courtBounds.w, courtBounds.h, courtBounds.d);
+        slog("FAILED TO LOAD LEVEL");
+        slog_sync();
+        return 1;
     }
-    else
-    {
-        slog("court failed to load so using hard-coded bounds");
-        courtBounds = gfc_box(-100, -60, 0, 200, 120, 2);
-    }
+    level_spawn_entities(level);
 
-    player = player_new(0, human_brain, gfc_vector3d(-10,0,15));
-    player_ai_1 = player_new(0, ai_brain, gfc_vector3d(-10,0,15));
-    player_ai_2 = player_new(1, ai_brain, gfc_vector3d(30,0,15));
-    player_ai_3 = player_new(1, ai_brain, gfc_vector3d(10,0,15));
-
-    basketball = basketball_new();
-    backboard = backboard_new();
-
-    hotHandPowerup = powerup_new(POWERUP_HOT_HAND, gfc_vector3d(20, -20, 5));
-    bonusPointsPowerup = powerup_new(POWERUP_BONUS_POINTS, gfc_vector3d(60, 40, 5));
-
-    mascot = mascot_new();
-    deadzoneHazard = hazard_new(HAZARD_DEADSPOT, gfc_vector3d(70, -37, 5));
-    dizzyHazard = hazard_new(HAZARD_DIZZY, gfc_vector3d(-50, -100, 5));
-
-    int song = audio_load_music("audio/menu.mp3");
-    audio_play_music(song);
+    if (level->music >= 0)
+        audio_play_music(level->music);
 
     //ball_attach(basketball, player);
 
@@ -164,30 +128,33 @@ int main(int argc,char *argv[])
 
         entity_system_think();
         entity_system_update(GAME_DELTA_TIME);
-        collision_boundary(player, courtBounds);
-        collision_boundary(player_ai_1, courtBounds);
-        collision_boundary(player_ai_2, courtBounds);
-        collision_boundary(player_ai_3, courtBounds);
 
-        collision_boundary(basketball, courtBounds);
-        collision_boundary(backboard, courtBounds);
+        // boundaries and collisions
+        GFC_Box court = collision_get_court();
+        for (int i = 0; i < player_get_count(); i++)
+        {
+            Entity* player = player_get_by_index(i);
+            collision_boundary(player, court);
+            entity_check_collisions(player);
+        }
+        collision_boundary(get_game_ball(), court);
 
-        entity_check_collisions(player);
-        entity_check_collisions(player_ai_1);
-        entity_check_collisions(player_ai_2);
-        entity_check_collisions(player_ai_3);
+        // camera updates
+        camera = player_get_controlled();
+        if (camera)
+        {
+            gfc_matrix4_view(
+                *view,
+                gfc_vector3d(camera->localPosition.x, camera->localPosition.y +100, camera->localPosition.z + 15), // position
+                camera->localPosition,
+                gfc_vector3d(0,0,1)
+            );
+        }
 
-        //camera updates
-        gfc_matrix4_view(
-            *view,                                                                               // out
-            gfc_vector3d(player->localPosition.x, player->localPosition.y +100, player->localPosition.z + 15),       // position
-            player->localPosition,                                                                          // target
-            gfc_vector3d(0,0,1)                                                                  // up
-        );
         gf3d_vgraphics_render_start();
         // 3D DRAWS
         //model_queue_render(model, mat, GFC_COLOR_WHITE);
-        model_draw(court, courtMat, GFC_COLOR_WHITE);
+        level_draw(level);
         entity_system_draw();
         //entity_draw(player);
         //entity_draw(basketball);
@@ -241,6 +208,7 @@ int main(int argc,char *argv[])
     vkDeviceWaitIdle(gf3d_vgraphics_get_default_logical_device());    
     //cleanup
     entity_clear_all();
+    level_free(level);
     slog("gf3d program end");
     exit(0);
     slog_sync();
