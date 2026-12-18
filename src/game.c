@@ -139,6 +139,13 @@ int main(int argc,char *argv[])
         }
         collision_boundary(get_game_ball(), court);
 
+        if (gfc_input_key_pressed("r"))
+        {
+            slog("--- debug reset ---");
+            entity_clear_all();
+            level_spawn_entities(level);
+        }
+
         // camera updates
         camera = player_get_controlled();
         if (camera)

@@ -14,7 +14,7 @@
             {"type": "powerup", "powerup": "bonus_points", "x": 60, "y":40, "z": 5},
             {"type": "hazard", "hazard": "dead_spot", "x": 70, "y": -37, "z": 5},
             {"type": "hazard", "hazard": "dizzy", "x": -50, "y": -100, "z": 5},
-            {"type": "hazard", "hazard": "slippery", "x": 50, "y": 100, : 5},
+            {"type": "hazard", "hazard": "slippery", "x": 50, "y": 100, "z": 5},
             {"type": "mascot", "startX": 100, "startY": -170, "endX": -100, "endY": 170, "z": 30, "wait": 10, "speed": 15}
         ]
     }

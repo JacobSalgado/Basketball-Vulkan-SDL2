@@ -80,6 +80,8 @@ void powerup_think(Entity* self)
     for (int i = 0; i < player_get_count(); i++)
     {
         Entity* player = player_get_by_index(i);
+        if (!player || !check_entity_collision(player, self)) continue;
+
         player_set_powerup(player, powerupData->type, _powerupManager[powerupData->type].duration);
         powerupData->active = 0;
         powerupData->respawnTimer = _powerupManager[powerupData->type].respawnTime;

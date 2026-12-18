@@ -80,7 +80,7 @@ Level* level_load(const char* filename)
     collision_set_court(level->bounds);
 
     level->music = -1;
-    str = sj_object_get_value_as_string(level_json, "music");
+    str = sj_object_get_value_as_string(level_json, "audio");
     if (str)
         level->music = audio_load_music(str);
 
@@ -182,7 +182,7 @@ void level_spawn_entities(Level* level)
             sj_object_get_value_as_float(entity_json, "speed", &speed);
             mascot_new(gfc_vector3d(sX, sY, z), gfc_vector3d(eX, eY, z), wait, speed);
         }
-        else if (strcmp(type, "ball") == 0)
+        else if (strcmp(type, "basketball") == 0)
             basketball_new();
         else if (strcmp(type, "backboard") == 0)
             backboard_new();
