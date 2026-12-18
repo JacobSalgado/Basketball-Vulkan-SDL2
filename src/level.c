@@ -11,6 +11,8 @@
 #include "collision.h"
 #include "hazard.h"
 
+static Level* _currentLevel =NULL;
+
 static PlayerBrain brain_from_name(const char* name)
 {
     if (name && strcmp(name, "human") == 0)
@@ -87,6 +89,8 @@ Level* level_load(const char* filename)
     level->entitiesJson = sj_object_get_value(level_json, "entities");
     level->_json = json;
 
+    _currentLevel = level;
+
     slog("loaded level: %s", level->name);
     return level;
 }
@@ -103,6 +107,9 @@ void level_free(Level* level)
 
     model_free(level->courtModel);
     sj_free(level->_json);
+    if (level == _currentLevel)
+        _currentLevel =NULL;
+
     free(level);
 }
 
@@ -187,4 +194,9 @@ void level_spawn_entities(Level* level)
         else if (strcmp(type, "backboard") == 0)
             backboard_new();
     }
+}
+
+Level* level_get_current()
+{
+    return _currentLevel;
 }

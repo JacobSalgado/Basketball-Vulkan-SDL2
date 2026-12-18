@@ -15,6 +15,14 @@ typedef struct
 
 RoundStats* round_get_stats();
 
+void round_enter();
+
+void round_exit();
+
+void round_update(float deltaTime);
+
+void round_draw();
+
 float round_get_time_left();
 
 #endif

@@ -23,8 +23,11 @@ void gamestate_request(GameState next);
 
 void gamestate_update(float deltaTime);
 
-void gamestate_draw(void);
+void gamestate_draw();
 
-int gamestate_quit(void);
+void gamestate_quit();
 
+int gamestate_should_quit();
+
+GameState gamestate_get_current();
 #endif

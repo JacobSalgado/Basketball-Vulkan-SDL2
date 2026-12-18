@@ -30,4 +30,6 @@ void level_draw(Level* level);
 
 void level_spawn_entities(Level* level);
 
+Level* level_get_current();
+
 #endif

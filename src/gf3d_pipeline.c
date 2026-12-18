@@ -22,6 +22,7 @@ typedef struct
 }PipelineManager;
 
 static PipelineManager gf3d_pipeline = {0};
+static Pipeline* _renderFirst = NULL;
 
 void gf3d_pipeline_close(void);
 void gf3d_pipeline_create_basic_descriptor_pool(Pipeline *pipe,VkDescriptorPoolSize *poolSize,int poolSizeCount);
@@ -60,6 +61,7 @@ void gf3d_pipeline_close()
         }
         free(gf3d_pipeline.pipelineList);
     }
+    _renderFirst = NULL;
     memset(&gf3d_pipeline,0,sizeof(PipelineManager));
     if (__DEBUG)slog("pipeline system closed");
 }
@@ -743,10 +745,20 @@ void gf3d_pipeline_create_basic_descriptor_pool(Pipeline *pipe,VkDescriptorPoolS
     pipe->descriptorPoolCount = gf3d_pipeline.chainLength;
 }
 
+void gf3d_pipeline_set_render_first(Pipeline* pipe)
+{
+    _renderFirst = pipe;
+}
+
 void gf3d_pipeline_reset_all_pipes()
 {
     int i;
     Uint32 bufferFrame = gf3d_vgraphics_get_current_buffer_frame();
+
+    // begin the first pipeline's command before everyone else's
+    if (_renderFirst && _renderFirst->inUse)
+        gf3d_pipeline_reset_frame(_renderFirst, bufferFrame);
+
     for (i = 0; i < gf3d_pipeline.maxPipelines;i++)
     {
         if (!gf3d_pipeline.pipelineList[i].inUse)continue;
@@ -776,20 +788,30 @@ void gf3d_pipeline_submit_commands(Pipeline *pipe)
     gf3d_command_rendering_end(pipe->commandBuffer);
 }
 
+static void gf3d_pipeline_finish_pipe(Pipeline* pipe)
+{
+    //Update UBOS
+    gf3_pipeline_update_ubos(pipe);
+    //Update Descriptor sets
+    gf3d_pipeline_update_descriptor_sets(pipe);
+    //Set commands
+    gf3d_pipeline_render_all_drawcalls(pipe);
+    //submit commands
+    gf3d_pipeline_submit_commands(pipe);
+}
+
 void gf3d_pipeline_submit_all_pipe_commands()
 {
     int i;
+
+    if (_renderFirst && _renderFirst->inUse)
+        gf3d_pipeline_finish_pipe(_renderFirst);
+
     for (i = 0; i < gf3d_pipeline.maxPipelines;i++)
     {
         if (!gf3d_pipeline.pipelineList[i].inUse)continue;
-        //Update UBOS
-        gf3_pipeline_update_ubos(&gf3d_pipeline.pipelineList[i]);
-        //Update Descriptor sets
-        gf3d_pipeline_update_descriptor_sets(&gf3d_pipeline.pipelineList[i]);
-        //Set commands
-        gf3d_pipeline_render_all_drawcalls(&gf3d_pipeline.pipelineList[i]);
-        //submit commands
-        gf3d_pipeline_submit_commands(&gf3d_pipeline.pipelineList[i]);
+        if (&gf3d_pipeline.pipelineList[i] == _renderFirst) continue;
+        gf3d_pipeline_finish_pipe(&gf3d_pipeline.pipelineList[i]);
     }
 }
 

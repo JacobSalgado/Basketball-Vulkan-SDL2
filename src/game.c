@@ -39,6 +39,7 @@
 #include "mascot.h"
 #include "player_ai.h"
 #include "audio.h"
+#include "gamestate.h"
 
 extern int __DEBUG;
 
@@ -105,10 +106,8 @@ int main(int argc,char *argv[])
         slog_sync();
         return 1;
     }
-    level_spawn_entities(level);
 
-    if (level->music >= 0)
-        audio_play_music(level->music);
+    gamestate_init(GS_MENU);
 
     //ball_attach(basketball, player);
 
@@ -118,7 +117,7 @@ int main(int argc,char *argv[])
     //slog("aftert model_load: model %p", (void*) model);
 
     // main game loop    
-    while(!_done)
+    while(!_done && !gamestate_should_quit())
     {
         //SDL_Event event;
 
@@ -126,43 +125,12 @@ int main(int argc,char *argv[])
         gf2d_mouse_update();
         gf2d_font_update();
 
-        entity_system_think();
-        entity_system_update(GAME_DELTA_TIME);
-
-        // boundaries and collisions
-        GFC_Box court = collision_get_court();
-        for (int i = 0; i < player_get_count(); i++)
-        {
-            Entity* player = player_get_by_index(i);
-            collision_boundary(player, court);
-            entity_check_collisions(player);
-        }
-        collision_boundary(get_game_ball(), court);
-
-        if (gfc_input_key_pressed("r"))
-        {
-            slog("--- debug reset ---");
-            entity_clear_all();
-            level_spawn_entities(level);
-        }
-
-        // camera updates
-        camera = player_get_controlled();
-        if (camera)
-        {
-            gfc_matrix4_view(
-                *view,
-                gfc_vector3d(camera->localPosition.x, camera->localPosition.y +100, camera->localPosition.z + 15), // position
-                camera->localPosition,
-                gfc_vector3d(0,0,1)
-            );
-        }
+        gamestate_update(GAME_DELTA_TIME);
 
         gf3d_vgraphics_render_start();
+        gamestate_draw();
         // 3D DRAWS
         //model_queue_render(model, mat, GFC_COLOR_WHITE);
-        level_draw(level);
-        entity_system_draw();
         //entity_draw(player);
         //entity_draw(basketball);
 
