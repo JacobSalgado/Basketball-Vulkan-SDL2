@@ -17,7 +17,8 @@ typedef enum
     PS_CONTESTING, // jumping for a block
     PS_STEAL_RECOVERY,
     PS_STUNNED,
-    PS_KNOCKED_DOWN
+    PS_KNOCKED_DOWN,
+    PS_DUNKING
 } PlayerState;
 
 typedef struct
@@ -66,6 +67,10 @@ typedef struct PlayerData_S
     float                   powerupEffectTimer; // how long the powerup takes effect
     Uint8                   bonusPoints;        // bonusPoints for bonus points active powerup
     float                   dizzyTimer;
+    GFC_Vector3D            launchPosition;
+    GFC_Vector3D            launchVelocity;
+    float                   airTime;
+    float                   flightTime;
 } PlayerData;
 
 /**
@@ -128,6 +133,8 @@ int player_give_points(Entity* player);
 void player_move(Entity* self, GFC_Vector2D dir, Uint8 turbo);
 
 int player_jump(Entity* self);
+
+void player_start_dunk(Entity* self, GFC_Vector3D rimPosition);
 
 int player_shoot(Entity* self);
 

@@ -22,8 +22,8 @@ typedef struct
 
 static ResultsButton buttons[] =
 {
-    {"Restart", {540, 340, 200, 50}},
-    {"Main Menu", {540, 410, 200, 50}},
+    {"Restart", {540, 410, 200, 50}},
+    {"Main Menu", {540, 480, 200, 50}},
 };
 
 static int selected = 0;

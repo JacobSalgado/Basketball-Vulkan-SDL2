@@ -12,6 +12,8 @@
 #include "powerup.h"
 #include "hazard.h"
 
+#include "round.h"
+
 void basketball_think(Entity* self);
 void basketball_update(Entity* self, float deltaTime);
 void basketball_free(Entity* self);
@@ -486,4 +488,28 @@ void ball_respawn(Entity* ball)
     ballData->scoredTimer = 0;
     ballData->stillTimer = 0;
     ballData->pickupCooldown = 0;
+}
+
+void ball_dunk(Entity* ball, GFC_Vector3D rimPosition)
+{
+    BallData* ballData;
+    if (!ball || !ball->data) return;
+    ballData = (BallData*)ball->data;
+    if (!ballData->owner) return;
+
+    Entity* dunker;
+
+    dunker = ballData->owner;
+    ball->parent = NULL;
+    ball->localPosition = rimPosition;
+    ball->velocity = gfc_vector3d(0,0,-30);
+
+    ballData->shooter = dunker;
+    ballData->owner = NULL;
+    ballData->state = SCORED;
+    ballData->scoredTimer = 0;
+
+    score_add(player_give_points(dunker));
+    round_get_stats()->dunks++;
+    slog("DUNK!!");
 }

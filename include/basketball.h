@@ -81,4 +81,6 @@ void ball_loose(Entity* self, BallData* ballData, float deltaTime);
 
 void ball_respawn(Entity* self);
 
+void ball_dunk(Entity* ball, GFC_Vector3D rimPosition);
+
 #endif

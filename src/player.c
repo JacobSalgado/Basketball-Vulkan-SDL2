@@ -18,6 +18,12 @@
 #define RECOVERY_MOVE 0.4f // move speed scale during steal recovery
 #define KNOCKDOWN_TIME 2.0f // when player is pushed down
 
+#define DUNK_RANGE 120.0f
+#define DUNK_TIME_BASE 0.45f
+#define DUNK_TIME_PER_UNIT 0.004f
+#define DUNK_REACH 10.0f
+#define SUPERJUMP_MULT 1.5f
+
 #define MAX_PLAYERS 4
 
 void player_think(Entity* self);
@@ -30,6 +36,14 @@ static int _playerCount = 0;
 static int _possessionTeam = -1;
 
 static float moveSpeed = 5; //
+
+static float player_dist_to_rim(Entity* self)
+{
+    GFC_Vector3D rim = backboard_get_rim_position();
+    float dx = rim.x - self->localPosition.x;
+    float dy = rim.y - self->localPosition.y;
+    return sqrtf(dx * dx + dy * dy);
+}
 
 // obtains the current state
 static StateEntry* ps_current(StateStack* s)
@@ -276,6 +290,37 @@ void player_update(Entity* self, float deltaTime)
     if (currentState->timer > 0)
         currentState->timer -= deltaTime;
 
+    if (currentState->state == PS_DUNKING)
+    {
+        float time;
+        playerData->airTime += deltaTime;
+        time = playerData->airTime;
+
+        self->localPosition.x = playerData->launchPosition.x + playerData->launchVelocity.x * time;
+        self->localPosition.y = playerData->launchPosition.y + playerData->launchVelocity.y * time;
+        self->localPosition.z = playerData->launchPosition.z + playerData->launchVelocity.z * time
+        - 0.5f * GRAVITY * time * time;
+        self->velocity.x = playerData->launchVelocity.x;
+        self->velocity.y = playerData->launchVelocity.y;
+        self->velocity.z = playerData->launchVelocity.z - GRAVITY * time;
+
+        if (time >= playerData->flightTime)
+        {
+            if (player_has_ball(self))
+                ball_dunk(get_game_ball(), backboard_get_rim_position());
+            self->velocity = gfc_vector3d(0,0,0);
+            ps_change(&playerData->states, PS_JUMPING, 0);
+        }
+    }
+    else
+    {
+        self->localPosition.x += self->velocity.x * deltaTime;
+        self->localPosition.y += self->velocity.y * deltaTime;
+        self->localPosition.z += self->velocity.z * deltaTime;
+        self->velocity.x *= FRICTION;
+        self->velocity.y *= FRICTION;
+    }
+
     // countdonw for ai player to make decisions
     if (playerData->aiState.decisionTimer > 0)
         playerData->aiState.decisionTimer -= deltaTime;
@@ -304,7 +349,8 @@ void player_states_update(Entity* self, const PlayerIntent* in)
 
             if (in->jump && player_jump(self))
             {
-                ps_change(&playerData->states, PS_JUMPING, 0);
+                if (player_get_state(self) != PS_DUNKING)
+                    ps_change(&playerData->states, PS_JUMPING, 0);
                 break;
             }
             if (in->block && player_contest(self))
@@ -356,6 +402,8 @@ void player_states_update(Entity* self, const PlayerIntent* in)
                     self->localRotation.x = 0; // revert back to standing position
                 ps_pop(&playerData->states);
             }
+            break;
+        case PS_DUNKING:
             break;
         default:
             break;
@@ -475,8 +523,18 @@ void player_move(Entity* self, GFC_Vector2D dir, Uint8 turbo)
 int player_jump(Entity* self)
 {
     if (!self || !self->onGround) return 0;
+    float jump_vel = JUMP_VELOCITY;
 
-    self->velocity.z = JUMP_VELOCITY;
+    if (player_has_powerup(self, POWERUP_SUPERJUMP))
+    {
+        if (player_has_ball(self) && player_dist_to_rim(self) <= DUNK_RANGE)
+        {
+            player_start_dunk(self, backboard_get_rim_position());
+            return 1;
+        }
+        jump_vel *= SUPERJUMP_MULT;
+    }
+    self->velocity.z = jump_vel;
     self->onGround = 0;
     if (player_has_ball(self))
         ball_gather(get_game_ball());
@@ -490,6 +548,39 @@ int player_shoot(Entity* self)
 
     ball_jumpshot(get_game_ball(), backboard_get_rim_position());
     return 1;
+}
+
+void player_start_dunk(Entity* self, GFC_Vector3D rimPosition)
+{
+    if (!self) return;
+    PlayerData* playerData;
+    if (!self->data) return;
+    playerData = (PlayerData*)self->data;
+
+    GFC_Vector3D target, delta, vel;
+    float horizontal, T;
+
+    target = rimPosition;
+    target.z -= DUNK_REACH;
+
+    gfc_vector3d_sub(delta, target, self->localPosition);
+    horizontal = sqrtf(delta.x * delta.x + delta.y * delta.y);
+    T = DUNK_TIME_BASE + DUNK_TIME_PER_UNIT * horizontal;
+
+    vel.x = delta.x / T;
+    vel.y = delta.y / T;
+    vel.z = (delta.z + 0.5f * GRAVITY * T * T) / T;
+
+    playerData->launchPosition = self->localPosition;
+    playerData->launchVelocity = vel;
+    playerData->airTime = 0.0f;
+    playerData->flightTime = T;
+
+    self->velocity = vel;
+    self->onGround = 0;
+    ball_gather(get_game_ball());
+    ps_change(&playerData->states, PS_DUNKING, 0);
+    slog("SUPER JUMP DUNK! flight %.2fs over %.1f units", T, horizontal);
 }
 
 int player_pass(Entity* self, Entity* target)

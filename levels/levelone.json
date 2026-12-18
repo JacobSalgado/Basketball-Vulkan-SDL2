@@ -12,6 +12,7 @@
             {"type": "backboard"},
             {"type": "powerup", "powerup": "hot_hand", "x":20, "y":-20, "z":5},
             {"type": "powerup", "powerup": "bonus_points", "x": 60, "y":40, "z": 5},
+            {"type": "powerup", "powerup": "super_jump", "x":50, "y": -30, "z": 5},
             {"type": "hazard", "hazard": "dead_spot", "x": 70, "y": -37, "z": 5},
             {"type": "hazard", "hazard": "dizzy", "x": -50, "y": -100, "z": 5},
             {"type": "hazard", "hazard": "slippery", "x": 50, "y": 100, "z": 5},
