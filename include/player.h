@@ -104,6 +104,8 @@ void player_free(Entity* self);
  */
 void human_brain(Entity* self, PlayerIntent* out);
 
+void human2_brain(Entity* self, PlayerIntent* out);
+
 void player_states_update(Entity* self, const PlayerIntent* in);
 
 PlayerState player_get_state(Entity* self);

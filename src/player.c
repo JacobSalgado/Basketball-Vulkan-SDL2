@@ -26,6 +26,25 @@
 
 #define MAX_PLAYERS 4
 
+typedef struct
+{
+    const char *forward;
+    const char *backward;
+    const char *leftward;
+    const char *rightward;
+    const char *jump;
+    const char *shoot;
+    const char *pass;
+} HumanControls;
+
+static const HumanControls P1_CONTROLS = {
+    "forward", "backward", "leftward", "rightward", "jump", "shoot", "pass"
+};
+
+static const HumanControls P2_CONTROLS = {
+    "p2_forward", "p2_backward", "p2_leftward", "p2_rightward", "p2_jump", "p2_shoot", "p2_pass"
+};
+
 void player_think(Entity* self);
 void player_update(Entity* self, float deltaTime);
 void player_free(Entity* self);
@@ -228,6 +247,10 @@ Entity* player_new(int team, PlayerBrain brain, GFC_Vector3D position)
     else
         slog("CANNOT CREATE MORE PLAYERS, FULL");
 
+    slog("player created: team %d, brain %s", team,
+         playerData->brain == human_brain  ? "human"  :
+         playerData->brain == human2_brain ? "human2" : "ai");
+
     slog("player created!!");
     return self;
 }
@@ -252,13 +275,6 @@ void player_update(Entity* self, float deltaTime)
     playerData = (PlayerData*) self->data;
     //slog("position x:%f y:%f", self->localPosition.x, self->localPosition.y);
 
-    self->localPosition.x += self->velocity.x * deltaTime;
-    self->localPosition.y += self->velocity.y * deltaTime;
-    self->localPosition.z += self->velocity.z * deltaTime;
-
-    self->velocity.x *= FRICTION;
-    self->velocity.y *= FRICTION;
-
     // powerup timers
     if (playerData->powerupEffectTimer > 0)
     {
@@ -271,7 +287,7 @@ void player_update(Entity* self, float deltaTime)
         }
     }
 
-    if (!player_has_powerup(self, POWERUP_INVINCIBILITY) && hazard_at(self->localPosition, HAZARD_DIZZY))
+    if (playerData->dizzyTimer <= 0 && !player_has_powerup(self, POWERUP_INVINCIBILITY) && hazard_at(self->localPosition, HAZARD_DIZZY))
     {
         slog("DIZZY! controls inverted for %.1f seconds", hazard_get_duration(HAZARD_DIZZY));
         playerData->dizzyTimer = hazard_get_duration(HAZARD_DIZZY);
@@ -429,27 +445,36 @@ void player_free(Entity* self)
     }*/
 }
 
-void human_brain(Entity* self, PlayerIntent* out)
+static void read_human_input(Entity* self, PlayerIntent* out, const HumanControls* controls)
 {
-    int onDefense;
-    if (!self || !out) return;
-    onDefense = player_on_defense(self);
+    int onDefense = player_on_defense(self);
 
-    // user movement
-    out->move.x = (float)gfc_input_command_down("leftward") - (float)gfc_input_command_down("rightward");
-    out->move.y = (float)gfc_input_command_down("backward") - (float)gfc_input_command_down("forward");
+    out->move.x = (float)gfc_input_command_down(controls->leftward) - (float)gfc_input_command_down(controls->rightward);
+    out->move.y = (float)gfc_input_command_down(controls->backward) - (float)gfc_input_command_down(controls->forward);
 
     if (onDefense)
     {
-        out->block = gfc_input_command_pressed("jump");
-        out->steal = gfc_input_command_pressed("pass"); // so players only have to know two buttons
+        out->block = gfc_input_command_pressed(controls->jump);
+        out->steal = gfc_input_command_pressed(controls->pass);
     }
     else
     {
-        out->jump = gfc_input_command_pressed("jump");
-        out->shoot = gfc_input_command_pressed("shoot");
-        out->pass = gfc_input_command_pressed("pass");
+        out->jump = gfc_input_command_pressed(controls->jump);
+        out->shoot = gfc_input_command_pressed(controls->shoot);
+        out->pass = gfc_input_command_pressed(controls->pass);
     }
+}
+
+void human_brain(Entity* self, PlayerIntent* out)
+{
+    if (!self || !out) return;
+    read_human_input(self, out, &P1_CONTROLS);
+}
+
+void human2_brain(Entity* self, PlayerIntent* out)
+{
+    if (!self || !out) return;
+    read_human_input(self, out, &P2_CONTROLS);
 }
 
 Uint8 player_has_ball(Entity* self)
@@ -583,6 +608,17 @@ void player_start_dunk(Entity* self, GFC_Vector3D rimPosition)
     slog("SUPER JUMP DUNK! flight %.2fs over %.1f units", T, horizontal);
 }
 
+void ball_give_to(Entity* ball, Entity* player)
+{
+    BallData* bd;
+    if (!ball || !ball->data || !player) return;
+    bd = (BallData*)ball->data;
+    ball_detach(ball);
+    bd->pickupCooldown = 0;           // detach sets a cooldown, bypass it
+    ball_attach(ball, player);
+    player_on_ball_owner_changed(player);   // skip if ball_attach already calls this
+}
+
 int player_pass(Entity* self, Entity* target)
 {
     PlayerState targetState;
@@ -596,7 +632,7 @@ int player_pass(Entity* self, Entity* target)
     if (targetState == PS_KNOCKED_DOWN || targetState == PS_STUNNED)
         return 0; // don't pass to someone who can't catch
 
-    //ball_pass(get_game_ball(), self, target); // release + send toward the receiver
+    ball_give_to(get_game_ball(), target); // release + send toward the receiver
     return 1;
 }
 
@@ -609,7 +645,7 @@ int player_steal(Entity* self)
 
     if (rand() % 100 >= STEAL_CHANCE) return 0;
 
-    //ball_set_owner(get_game_ball(), self); // switch owner
+    ball_give_to(get_game_ball(), self); // switch owner
     return 1;
 
     return 0;
@@ -617,7 +653,10 @@ int player_steal(Entity* self)
 
 int player_contest(Entity* self)
 {
-    return 0;
+    if (!self || !self->onGround) return 0;
+    self->velocity.z = JUMP_VELOCITY;
+    self->onGround = 0;
+    return 1;
 }
 
 void player_knockdown(Entity* self)

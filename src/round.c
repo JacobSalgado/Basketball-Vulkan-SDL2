@@ -67,6 +67,36 @@ void round_exit()
 
 void round_update(float deltaTime)
 {
+    static int logged = 0;
+    if (!logged) { slog("controllers: %d", gfc_input_controller_get_count()); logged = 1; }
+    gfc_input_controller_slog(0);   // logs whichever buttons/axes are active on controller 0
+
+    GFC_TextWord name;
+    static GFC_TextWord lastName = "";
+
+    // TEMP in round_update
+    if (gfc_input_command_pressed("p2_jump"))  slog("P2 TEST: jump");
+    if (gfc_input_command_pressed("p2_shoot")) slog("P2 TEST: shoot");
+    if (gfc_input_command_pressed("p2_pass"))  slog("P2 TEST: pass");
+    if (gfc_input_command_down("p2_forward"))  slog("P2 TEST: stick up");
+    if (gfc_input_command_down("p2_leftward")) slog("P2 TEST: stick left");
+
+    // raw button indices
+    for (Uint32 b = 0; b < 20; b++)
+        if (gfc_input_controller_button_pressed_by_index(0, b))
+            slog("P2 TEST: button index %u pressed", b);
+
+    // mapped names (buttons + sticks), logged only when it changes
+    if (gfc_input_get_active_controller_input(name, 0))
+    {
+        if (strcmp(name, lastName) != 0)
+        {
+            slog("P2 TEST: active input '%s'", name);
+            gfc_word_cpy(lastName, name);
+        }
+    }
+    else lastName[0] = '\0';
+
     entity_system_think();
     entity_system_update(deltaTime);
 

@@ -17,6 +17,8 @@ static PlayerBrain brain_from_name(const char* name)
 {
     if (name && strcmp(name, "human") == 0)
         return human_brain;
+    if (name && strcmp(name, "human2") == 0)
+        return human2_brain;
     return ai_brain;
 }
 

@@ -14,6 +14,8 @@
 
 #include "round.h"
 
+#define BLOCK_WINDOW 0.4f // seconds after release a block can happen
+
 void basketball_think(Entity* self);
 void basketball_update(Entity* self, float deltaTime);
 void basketball_free(Entity* self);
@@ -234,6 +236,26 @@ void basketball_update(Entity* self, float deltaTime)
         }
         case AIR:
         {
+            if (ballData->airTime < BLOCK_WINDOW)
+            {
+                for (int i = 0; i < player_get_count(); i++)
+                {
+                    Entity* p = player_get_by_index(i);
+                    if (!p || player_get_state(p) != PS_CONTESTING) continue;
+                    if (player_get_team(p) == player_get_team(ballData->shooter)) continue;
+                    if (!check_entity_collision(self, p)) continue;
+
+                    slog("BLOCKED!");
+                    ballData->madeShot = 0;
+                    ballData->state = LOOSE;
+                    self->velocity.x = -self->velocity.x * 0.5f;   // knock it back
+                    self->velocity.y = -self->velocity.y * 0.5f;
+                    self->velocity.z = 0;
+                    round_get_stats()->blocks++;
+                    break;
+                }
+            }
+
             float previousZ = self->localPosition.z;
             float timeInTheAir;
 
