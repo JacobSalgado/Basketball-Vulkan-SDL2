@@ -8,12 +8,12 @@
 
 static const Powerup _powerupManager[POWERUP_MAX] =
 {
-    [POWERUP_HOT_HAND] = { .name="hot_hand", .model="models/hothand.model", .duration=20.0f, .respawnTime=15.0f},
-    [POWERUP_SUPERJUMP] = { .name="super_jump", .model="models/hothand.model", .duration=15.0f, .respawnTime=15.0f},
-    [POWERUP_BONUS_POINTS] = { .name="bonus_points", .model="models/hothand.model", .duration=30.0f, .respawnTime=15.0f},
-    [POWERUP_INVINCIBILITY] = { .name="invincibility", .model="models/hothand.model", .duration=10.0f, .respawnTime=20.0f},
-    [POWERUP_SLOW_MOTION] = { .name="slow_motion", .model="models/hothand.model", .duration=20.0f, .respawnTime=15.0f},
-    [POWERUP_DASH] = { .name="dash", .model="models/hothand.model", .duration=15.0f, .respawnTime=20.0f },
+    [POWERUP_HOT_HAND] = { .name="hot_hand", .model="models/hothand.model", .duration=20.0f, .respawnTime=15.0f, .color={1.0f, 0.35f, 0.1f, 1.0f}}, // orange red color
+    [POWERUP_SUPERJUMP] = { .name="super_jump", .model="models/hothand.model", .duration=15.0f, .respawnTime=15.0f, .color={0.2f, 1.0f, 0.3f, 1.0f}}, // green
+    [POWERUP_BONUS_POINTS] = { .name="bonus_points", .model="models/hothand.model", .duration=30.0f, .respawnTime=15.0f, .color={1.0f, 0.85f, 0.1f, 1.0f}}, // gold
+    [POWERUP_INVINCIBILITY] = { .name="invincibility", .model="models/hothand.model", .duration=10.0f, .respawnTime=20.0f, .color={0.9f, 0.9f, 1.0f, 1.0f} }, // silver
+    [POWERUP_SLOW_MOTION] = { .name="slow_motion", .model="models/hothand.model", .duration=20.0f, .respawnTime=15.0f, .color={0.3f, 0.5f, 1.0f, 1.0f}}, // blue
+    [POWERUP_DASH] = { .name="dash", .model="models/hothand.model", .duration=15.0f, .respawnTime=20.0f, .color={0.8f, 0.3f, 1.0f, 1.0f} }, // purple
 };
 
 PowerupEffectType powerup_type_from_name(const char* name)
@@ -60,7 +60,7 @@ Entity* powerup_new(PowerupEffectType type, GFC_Vector3D position)
 
     self->hidden = 0;
 
-    self->color = GFC_COLOR_WHITE;
+    self->color = _powerupManager[type].color;
 
     self->think = powerup_think;
     self->update = powerup_update;

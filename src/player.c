@@ -63,6 +63,13 @@ static int _possessionTeam = -1;
 
 static float moveSpeed = 5; //
 
+static GFC_Color player_team_color(int team)
+{
+    if (team == 0)
+        return gfc_color(0.6f, 1.0f, 1.0f, 1.0f);
+    return gfc_color(1.0f, 0.6f, 0.6f, 1.0f);
+}
+
 static float player_dist_to_rim(Entity* self)
 {
     GFC_Vector3D rim = backboard_get_rim_position();
@@ -251,7 +258,7 @@ Entity* player_new(int team, PlayerBrain brain, GFC_Vector3D position)
     self->velocity = gfc_vector3d(0,0,0);
     self->localScale = gfc_vector3d(2.5,2.5,2.5);
 
-    self->color = GFC_COLOR_WHITE;
+    self->color = player_team_color(team);
 
     self->hidden = 0;
 

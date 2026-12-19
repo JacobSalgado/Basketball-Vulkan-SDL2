@@ -21,6 +21,7 @@ typedef struct Powerup_S
     const char          *model;
     float               duration; // seconds the powerup lasts
     float               respawnTime; // seconds before the pickup comes back
+    GFC_Color           color;
 } Powerup;
 
 typedef struct
