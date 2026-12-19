@@ -14,6 +14,8 @@
 
 #include "round.h"
 
+#define RESPAWN_SPREAD 0.7f
+
 #define BLOCK_WINDOW 0.4f // seconds after release a block can happen
 
 void basketball_think(Entity* self);
@@ -498,11 +500,22 @@ void ball_loose(Entity* self, BallData* ballData, float deltaTime)
 void ball_respawn(Entity* ball)
 {
     BallData* ballData;
+    GFC_Box court;
+    float courtX, courtY;
+
     if (!ball || !ball->data) return;
     ballData = (BallData*)ball->data;
 
+    court = collision_get_court();
+    courtX = court.x + court.w * 0.5; // court center
+    courtY = court.y + court.h * 0.5f;
+
     ball->parent = NULL;
-    ball->localPosition = BALL_RESPAWN_POSITION;
+    ball->localPosition = gfc_vector3d(
+        courtX + gfc_crandom() * court.w * 0.5f * RESPAWN_SPREAD,
+        courtY + gfc_crandom() * court.h * 0.5f * RESPAWN_SPREAD,
+        BALL_RESPAWN_POSITION.z
+    );
     ball->localRotation = gfc_vector3d(0,0,0);
     ball->velocity = gfc_vector3d(0,0,0);
     ball->onGround = 0;
@@ -513,6 +526,8 @@ void ball_respawn(Entity* ball)
     ballData->scoredTimer = 0;
     ballData->stillTimer = 0;
     ballData->pickupCooldown = 0;
+
+    slog("ball respawned at (%.1f, %.1f)", ball->localPosition.x, ball->localPosition.y);
 }
 
 void ball_dunk(Entity* ball, GFC_Vector3D rimPosition)

@@ -48,6 +48,11 @@ static void activate(int index)
     }
 }
 
+static const char* level_list_get(int i, const char* key)
+{
+    return sj_object_get_value_as_string(sj_array_get_nth(_levelList, i), key);
+}
+
 void menu_enter()
 {
     if (!_menuBackground)
@@ -58,6 +63,13 @@ void menu_enter()
     audio_stop_music();
     if (_menuMusic >= 0)
         audio_play_music(_menuMusic);
+
+    if (!_levelList)
+    {
+        SJson* json = sj_load("levels/levels.json");
+        _levelList = sj_object_get_value(json, "levels");
+        _levelCount = sj_array_get_count(_levelList);
+    }
 }
 
 void menu_exit()
