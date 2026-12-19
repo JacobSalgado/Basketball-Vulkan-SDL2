@@ -28,6 +28,8 @@
 #define DASH_TIME 0.25f
 #define DASH_COOLDOWN 1.0f
 
+#define SLOWMO_SCALE 0.5f
+
 #define MAX_PLAYERS 4
 
 typedef struct
@@ -141,6 +143,21 @@ static void player_swap_control(Entity* fromPlayer, Entity* toPlayer)
     toPlayerData->brain = temporary;
     fromPlayerData->aiState.mode = AIM_NONE;
     toPlayerData->aiState.mode = AIM_NONE;
+}
+
+static Uint8 slowmo_against_team(int team)
+{
+    for (int i = 0; i < _playerCount; i++)
+        if (player_team(_players[i]) != team && player_has_powerup(_players[i], POWERUP_SLOW_MOTION))
+            return 1;
+    return 0;
+}
+
+Uint8 player_slowmo_active()
+{
+    for (int i = 0; i < _playerCount; i++)
+        if (player_has_powerup(_players[i], POWERUP_SLOW_MOTION)) return 1;
+    return 0;
 }
 
 void player_on_ball_owner_changed(Entity* newOwner)
@@ -287,6 +304,14 @@ void player_update(Entity* self, float deltaTime)
     if (!self || !self->data) return;
     playerData = (PlayerData*) self->data;
     //slog("position x:%f y:%f", self->localPosition.x, self->localPosition.y);
+
+    if (slowmo_against_team(playerData->team))
+    {
+        deltaTime *= SLOWMO_SCALE;
+        self->color = gfc_color(0.6f, 0.7, 1.0f, 1.0f);
+    }
+    else
+        self->color = GFC_COLOR_WHITE;
 
     // powerup timers
     if (playerData->powerupEffectTimer > 0)

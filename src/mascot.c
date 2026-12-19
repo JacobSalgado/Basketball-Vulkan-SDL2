@@ -7,6 +7,8 @@
 
 #include "mascot.h"
 
+#define SLOWMO_SCALE 0.5f
+
 Entity* mascot_new(GFC_Vector3D start, GFC_Vector3D end, float wait, float speed)
 {
     Entity* self;
@@ -100,6 +102,8 @@ void mascot_update(Entity* self, float deltaTime)
     mascotData = (MascotData*)self->data;
 
     //slog("position x:%f y:%f", self->localPosition.x, self->localPosition.y);
+    if (player_slowmo_active())
+        deltaTime *= SLOWMO_SCALE;
 
     switch (mascotData->state)
     {

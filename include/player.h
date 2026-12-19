@@ -168,5 +168,6 @@ int player_get_team(Entity* self);
 
 int player_is_human(Entity* self);
 
+Uint8 player_slowmo_active();
 
 #endif
