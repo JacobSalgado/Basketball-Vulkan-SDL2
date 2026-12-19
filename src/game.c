@@ -74,12 +74,18 @@ int main(int argc,char *argv[])
     parse_arguments(argc,argv);
     init_logger("gf3d.log",0);
     slog("gf3d begin");
+    //gf3d init
+    gf3d_vgraphics_init("config/setup.cfg");
+
+    SDL_InitSubSystem(SDL_INIT_JOYSTICK | SDL_INIT_GAMECONTROLLER);
+    slog("joysticks detected: %d", SDL_NumJoysticks());
+    if (SDL_NumJoysticks() > 0)
+        slog("joystick 0: %s", SDL_JoystickNameForIndex(0));
+
     //gfc init
     gfc_input_init("config/input.cfg");
     gfc_config_def_init();
     gfc_action_init(1024);
-    //gf3d init
-    gf3d_vgraphics_init("config/setup.cfg");
 
     audio_init(256, 1, 1);
 
