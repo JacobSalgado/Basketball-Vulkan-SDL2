@@ -481,35 +481,9 @@ void human_brain(Entity* self, PlayerIntent* out)
 
 void human2_brain(Entity* self, PlayerIntent* out)
 {
-    static int frame = 0;
-    static SDL_Joystick* js = NULL;
     if (!self || !out) return;
-    read_human_input(self, out, &P2_CONTROLS);
-
-    extern GFC_InputController* gfc_controller_get(Uint8 index);
-
-    if (++frame % 60 == 0)
     {
-        GFC_InputController *con = gfc_controller_get(0);
-        slog("GFC: con %p | joystick %p | axes %u btns %u | map %p '%s'",
-             (void*)con,
-             con ? (void*)con->controller : NULL,
-             con ? con->num_axis : 0,
-             con ? con->num_buttons : 0,
-             con ? (void*)con->map : NULL,
-             con ? con->mapName : "");
-        if (!js) js = SDL_JoystickOpen(0);   // already opened by gfc: returns the same device
-        if (js)
-        {
-            slog("RAW: '%s' axes %d btns %d | ax0 %d ax1 %d ax3 %d ax4 %d | rawA %d | gfcA %d | gfc L_U %.2f",
-                 SDL_JoystickName(js), SDL_JoystickNumAxes(js), SDL_JoystickNumButtons(js),
-                 SDL_JoystickGetAxis(js, 0), SDL_JoystickGetAxis(js, 1),
-                 SDL_JoystickGetAxis(js, 3), SDL_JoystickGetAxis(js, 4),
-                 SDL_JoystickGetButton(js, 0),
-                 gfc_input_controller_button_state(0, "A"),
-                 gfc_input_controller_get_axis_state(0, "L_U"));
-        }
-        else slog("RAW: SDL has no joystick 0 (count %d)", SDL_NumJoysticks());
+        read_human_input(self, out, &P2_CONTROLS);
     }
 }
 
@@ -679,7 +653,7 @@ int player_steal(Entity* self)
     if (player_dist(self, owner) > STEAL_RANGE) return 0;
     if (player_has_powerup(owner, POWERUP_INVINCIBILITY)) return 0;
 
-    if (rand() % 100 >= STEAL_CHANCE) return 0;
+    // if (rand() % 100 >= STEAL_CHANCE) return 0;
 
     ball_give_to(get_game_ball(), self); // switch owner
     return 1;

@@ -1,5 +1,6 @@
 #include "simple_logger.h"
 
+#include "gf2d_sprite.h"
 #include "gf2d_font.h"
 #include "gf3d_vgraphics.h"
 #include "gf2d_mouse.h"
@@ -29,6 +30,12 @@ static MenuButton buttons[] =
 static int selected = 0;
 static int _menuMusic = -1;
 
+static SJson* _levelList = NULL;
+static int _levelCount = 0;
+static int _levelIndex = 0;
+
+static Sprite* _menuBackground =NULL;
+
 static void activate(int index)
 {
     switch(index) {
@@ -43,16 +50,8 @@ static void activate(int index)
 
 void menu_enter()
 {
-    GFC_Matrix4* view = gf3d_vgraphics_get_view_matrix();
-
-    selected = 0;
-    entity_clear_all();
-
-    // fixed camera looking at court
-    if (view)
-    {
-        gfc_matrix4_view(*view, gfc_vector3d(0, 200, 120), gfc_vector3d(0, 0, 0), gfc_vector3d(0, 0, 1));
-    }
+    if (!_menuBackground)
+        _menuBackground = gf2d_sprite_load_image("images/menu.jpg");
 
     if (_menuMusic < 0)
         _menuMusic = audio_load_music("audio/menu.mp3");
@@ -68,15 +67,6 @@ void menu_exit()
 
 void menu_update(float deltaTime)
 {
-    if (key_pressed(SDL_SCANCODE_UP) || key_pressed(SDL_SCANCODE_W))
-        selected = (selected - 1 + OPTION_COUNT) % OPTION_COUNT;
-
-    if (key_pressed(SDL_SCANCODE_DOWN) || key_pressed(SDL_SCANCODE_S))
-        selected = (selected + 1) % OPTION_COUNT;
-
-    if (key_pressed(SDL_SCANCODE_RETURN) || key_pressed(SDL_SCANCODE_SPACE))
-        activate(selected);
-
     for (int i = 0; i < OPTION_COUNT; i++)
     {
         if (!gf2d_mouse_in_rect(buttons[i].rect)) continue;
@@ -88,23 +78,18 @@ void menu_update(float deltaTime)
 
 void menu_draw()
 {
-    static int logged = 0;
-    if (!logged)
-    {
-        slog ("menu_draw running!!!");
-        logged = 1;
-    }
-    level_draw(level_get_current());
+    if (_menuBackground)
+        gf2d_sprite_draw_image(_menuBackground, gfc_vector2d(0,0));
 
-    gf2d_font_draw_line_tag("BASKETBALL JAM", FT_Score, GFC_COLOR_BLACK, gfc_vector2d(480, 200));
+    gf2d_font_draw_line_tag("BASKETBALL JAM", FT_Score, GFC_COLOR_ORANGE, gfc_vector2d(480, 200));
 
     for (int i = 0; i < OPTION_COUNT; i++)
     {
         GFC_Color color;
         if (i == selected)
-            color = gfc_color(1,1,0,1);
+            color = GFC_COLOR_YELLOW;
         else
-            color = GFC_COLOR_BLACK;
+            color = GFC_COLOR_WHITE;
 
         ui_text(buttons[i].label, buttons[i].rect.x, buttons[i].rect.y, color);
     }

@@ -16,6 +16,7 @@
 
 #define ROUND_LENGTH 120.0f
 
+static GFC_Vector3D _cameraTarget;
 static RoundStats stats;
 static float timeLeft;
 static int _buzzer = -1;
@@ -39,13 +40,23 @@ static void round_reset()
 
 static void round_camera()
 {
-    Entity* camera = player_get_controlled();
     GFC_Matrix4 *view = gf3d_vgraphics_get_view_matrix();
-    if (!camera || !view) return;
+    Entity* ball = get_game_ball();
+    GFC_Vector3D ballParent;
+
+    if (!view || !ball) return;
+    if (ball->parent)
+        ballParent = ball->worldPosition;
+    else
+        ballParent = ball->localPosition;
+
+    _cameraTarget.x += (ballParent.x - _cameraTarget.x) * 0.1f;
+    _cameraTarget.y += (ballParent.y - _cameraTarget.y) * 0.1f;
+
     gfc_matrix4_view(
         *view,
-        gfc_vector3d(camera->localPosition.x, camera->localPosition.y + 100, camera->localPosition.z + 15), // position
-        camera->localPosition,
+        gfc_vector3d(_cameraTarget.x * 0.05f, _cameraTarget.y + 140, 100.0f), // behind + above
+        _cameraTarget,
         gfc_vector3d(0, 0, 1));
 }
 
@@ -57,6 +68,8 @@ void round_enter()
     memset(&stats, 0, sizeof(stats));
     timeLeft = ROUND_LENGTH;
 
+    _cameraTarget = gfc_vector3d(0,0,0);
+
     // TODO: buzzer sound to implement
 }
 
@@ -67,36 +80,6 @@ void round_exit()
 
 void round_update(float deltaTime)
 {
-    static int logged = 0;
-    if (!logged) { slog("controllers: %d", gfc_input_controller_get_count()); logged = 1; }
-    gfc_input_controller_slog(0);   // logs whichever buttons/axes are active on controller 0
-
-    GFC_TextWord name;
-    static GFC_TextWord lastName = "";
-
-    // TEMP in round_update
-    if (gfc_input_command_pressed("p2_jump"))  slog("P2 TEST: jump");
-    if (gfc_input_command_pressed("p2_shoot")) slog("P2 TEST: shoot");
-    if (gfc_input_command_pressed("p2_pass"))  slog("P2 TEST: pass");
-    if (gfc_input_command_down("p2_forward"))  slog("P2 TEST: stick up");
-    if (gfc_input_command_down("p2_leftward")) slog("P2 TEST: stick left");
-
-    // raw button indices
-    for (Uint32 b = 0; b < 20; b++)
-        if (gfc_input_controller_button_pressed_by_index(0, b))
-            slog("P2 TEST: button index %u pressed", b);
-
-    // mapped names (buttons + sticks), logged only when it changes
-    if (gfc_input_get_active_controller_input(name, 0))
-    {
-        if (strcmp(name, lastName) != 0)
-        {
-            slog("P2 TEST: active input '%s'", name);
-            gfc_word_cpy(lastName, name);
-        }
-    }
-    else lastName[0] = '\0';
-
     entity_system_think();
     entity_system_update(deltaTime);
 
@@ -131,9 +114,12 @@ void round_draw()
     level_draw(level_get_current());
     entity_system_draw();
 
-    gfc_line_sprintf(buffer, "%d:%02d", time / 60, time % 60);
-    ui_text(buffer, 600, 10, GFC_COLOR_WHITE);
+    gfc_line_sprintf(buffer, "AWAY: %d", score_get(0));
+    ui_text(buffer, 30, 10, GFC_COLOR_LIGHTBLUE); // blue, left
 
-    gfc_line_sprintf(buffer, "Score: %d", score_get());
-    ui_text(buffer, 10, 10, GFC_COLOR_WHITE);
+    gfc_line_sprintf(buffer, "%d:%02d", time / 60, time % 60);
+    ui_text(buffer, 920, 10, GFC_COLOR_WHITE); // clock, center
+
+    gfc_line_sprintf(buffer, "HOME: %d", score_get(1));
+    ui_text(buffer, 1600, 10, GFC_COLOR_LIGHTRED); // red, right
 }

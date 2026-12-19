@@ -276,7 +276,10 @@ void basketball_update(Entity* self, float deltaTime)
             if (ballData->madeShot && check_entity_collision(self, backboard_get()))
             {
                 slog("BASKET SCORED!!!");
-                score_add(player_give_points(ballData->shooter));
+                if (ballData->shooter)
+                {
+                    score_add(player_get_team(ballData->shooter), player_give_points(ballData->shooter));
+                }
                 ballData->madeShot = 0;
                 ballData->state = SCORED;
                 ballData->scoredTimer = 0;
@@ -531,7 +534,7 @@ void ball_dunk(Entity* ball, GFC_Vector3D rimPosition)
     ballData->state = SCORED;
     ballData->scoredTimer = 0;
 
-    score_add(player_give_points(dunker));
+    score_add(player_get_team(dunker), player_give_points(dunker));
     round_get_stats()->dunks++;
     slog("DUNK!!");
 }

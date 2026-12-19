@@ -1,0 +1,6 @@
+{
+    "levels": [
+        {"name": "Default Court", "file": "levels/levelone.json"},
+        {"name": "Hazard nightmare", "file": "levels/leveltwo.json"}
+    ]
+}

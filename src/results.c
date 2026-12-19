@@ -27,10 +27,13 @@ static ResultsButton buttons[] =
 };
 
 static int selected = 0;
+static Sprite* _resultsBackground = NULL;
 
 void results_enter()
 {
     selected = 0;
+    if (!_resultsBackground)
+        _resultsBackground = gf2d_sprite_load_image("images/results.jpg");
 }
 
 void results_exit()
@@ -61,21 +64,30 @@ void results_draw()
     GFC_TextLine buf;
     RoundStats *s = round_get_stats();
 
-    level_draw(level_get_current());
-    entity_system_draw();
+    if (_resultsBackground)
+        gf2d_sprite_draw_image(_resultsBackground, gfc_vector2d(0,0));
 
-    gf2d_font_draw_line_tag("ROUND OVER", FT_H1, GFC_COLOR_WHITE, gfc_vector2d(500, 150));
+    int s1 = score_get(0), s2 = score_get(1);
+    const char *winner;
+    if (s1 > s2)
+        winner = "AWAY WINS!";
+    else if (s2 > s1)
+        winner = "HOME WINS!";
+    else
+        winner = "TIE GAME";
 
-    gfc_line_sprintf(buf, "Score: %d", score_get());
-    ui_text(buf, 520, 240, GFC_COLOR_WHITE);
-    gfc_line_sprintf(buf, "FG: %d/%d", s->shotsMade, s->shotsTaken);
-    ui_text(buf, 520, 280, GFC_COLOR_WHITE);
-    gfc_line_sprintf(buf, "Steals: %d  Blocks: %d", s->steals, s->blocks);
-    ui_text(buf, 520, 320, GFC_COLOR_WHITE);
+    gf2d_font_draw_line_tag((char*)winner, FT_Score, GFC_COLOR_LIGHTGREEN, gfc_vector2d(480, 150));
+
+    gfc_line_sprintf(buf, "AWAY: %d    HOME: %d", s1, s2);
+    ui_text(buf, 480, 230, GFC_COLOR_WHITE);
 
     for (int i = 0; i < OPTION_COUNT; i++)
     {
-        GFC_Color color = (i == selected) ? gfc_color(1, 1, 0, 1) : GFC_COLOR_WHITE;
+        GFC_Color color;
+        if (i == selected)
+            color = gfc_color(1, 1, 0, 1);
+        else
+            color = GFC_COLOR_WHITE;
 
         ui_text(buttons[i].label, buttons[i].rect.x, buttons[i].rect.y, color);
     }
