@@ -12,7 +12,8 @@ static const Powerup _powerupManager[POWERUP_MAX] =
     [POWERUP_SUPERJUMP] = { .name="super_jump", .model="models/hothand.model", .duration=15.0f, .respawnTime=15.0f},
     [POWERUP_BONUS_POINTS] = { .name="bonus_points", .model="models/hothand.model", .duration=30.0f, .respawnTime=15.0f},
     [POWERUP_INVINCIBILITY] = { .name="invincibility", .model="models/hothand.model", .duration=10.0f, .respawnTime=20.0f},
-    [POWERUP_SLOW_MOTION] = { .name="slow_motion", .model="models/hothand.model", .duration=20.0f, .respawnTime=15.0f}
+    [POWERUP_SLOW_MOTION] = { .name="slow_motion", .model="models/hothand.model", .duration=20.0f, .respawnTime=15.0f},
+    [POWERUP_DASH] = { .name="dash", .model="models/hothand.model", .duration=15.0f, .respawnTime=20.0f },
 };
 
 PowerupEffectType powerup_type_from_name(const char* name)

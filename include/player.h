@@ -35,7 +35,7 @@ typedef struct
 
 typedef struct {
     GFC_Vector2D move;
-    Uint8 jump, shoot, pass, steal, block, turbo;
+    Uint8 jump, shoot, pass, steal, block, turbo, dash;
 } PlayerIntent;
 
 typedef enum
@@ -71,6 +71,10 @@ typedef struct PlayerData_S
     GFC_Vector3D            launchVelocity;
     float                   airTime;
     float                   flightTime;
+    GFC_Vector2D            facing;
+    GFC_Vector2D            dashDirection;
+    float                   dashTimer;
+    float                   dashCooldown;
 } PlayerData;
 
 /**

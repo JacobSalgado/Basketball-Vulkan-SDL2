@@ -24,25 +24,30 @@
 #define DUNK_REACH 10.0f
 #define SUPERJUMP_MULT 1.5f
 
+#define DASH_SPEED 250.0f
+#define DASH_TIME 0.25f
+#define DASH_COOLDOWN 1.0f
+
 #define MAX_PLAYERS 4
 
 typedef struct
 {
-    const char *forward;
-    const char *backward;
-    const char *leftward;
-    const char *rightward;
-    const char *jump;
-    const char *shoot;
-    const char *pass;
+    const char* forward;
+    const char* backward;
+    const char* leftward;
+    const char* rightward;
+    const char* jump;
+    const char* shoot;
+    const char* pass;
+    const char* dash;
 } HumanControls;
 
 static const HumanControls P1_CONTROLS = {
-    "forward", "backward", "leftward", "rightward", "jump", "shoot", "pass"
+    "forward", "backward", "leftward", "rightward", "jump", "shoot", "pass", "dash"
 };
 
 static const HumanControls P2_CONTROLS = {
-    "p2_forward", "p2_backward", "p2_leftward", "p2_rightward", "p2_jump", "p2_shoot", "p2_pass"
+    "p2_forward", "p2_backward", "p2_leftward", "p2_rightward", "p2_jump", "p2_shoot", "p2_pass", "p2_dash"
 };
 
 void player_think(Entity* self);
@@ -314,6 +319,30 @@ void player_update(Entity* self, float deltaTime)
     if (currentState->timer > 0)
         currentState->timer -= deltaTime;
 
+    if (playerData->dashCooldown > 0)
+        playerData->dashCooldown -= deltaTime;
+
+    if (playerData->dashTimer > 0)
+    {
+        playerData->dashTimer -= deltaTime;
+        self->velocity.x = playerData->dashDirection.x * DASH_SPEED;
+        self->velocity.y = playerData->dashDirection.y * DASH_SPEED;
+
+        // knock over any opponent we run into
+        for (int i = 0; i < _playerCount; i++)
+        {
+            Entity *other = _players[i];
+            if (other == self || player_team(other) == playerData->team) continue;
+            if (player_get_state(other) == PS_KNOCKED_DOWN) continue;
+            if (!check_entity_collision(self, other)) continue;
+
+            if (player_has_ball(other)) ball_detach(get_game_ball());
+            player_knockdown(other);              // already skips invincible players
+            slog("DASH HIT!");
+        }
+    }
+
+    // dunking
     if (currentState->state == PS_DUNKING)
     {
         float time;
@@ -369,6 +398,16 @@ void player_states_update(Entity* self, const PlayerIntent* in)
         case PS_IDLE:
         case PS_MOVING:
         case PS_GUARDING:
+        if (fabsf(in->move.x) > 0.01f || fabsf(in->move.y) > 0.01f)
+            playerData->facing = in->move; // to remember direction player is facing
+        if (in->dash && player_has_powerup(self, POWERUP_DASH) && playerData->dashCooldown <= 0 && (playerData->facing.x != 0 || playerData->facing.y != 0))
+        {
+            float length = sqrtf(playerData->facing.x * playerData->facing.x + playerData->facing.y * playerData->facing.y);
+            playerData->dashDirection = gfc_vector2d(playerData->facing.x / length, playerData->facing.y / length);
+            playerData->dashTimer = DASH_TIME;
+            playerData->dashCooldown = DASH_COOLDOWN;
+            slog("DASH!!");
+        }
             player_move(self, in->move, in->turbo);
 
             if (in->jump && player_jump(self))
@@ -459,6 +498,8 @@ static void read_human_input(Entity* self, PlayerIntent* out, const HumanControl
 
     out->move.x = (float)gfc_input_command_down(controls->leftward) - (float)gfc_input_command_down(controls->rightward);
     out->move.y = (float)gfc_input_command_down(controls->backward) - (float)gfc_input_command_down(controls->forward);
+
+    out->dash = gfc_input_command_pressed(controls->dash);
 
     if (onDefense)
     {
