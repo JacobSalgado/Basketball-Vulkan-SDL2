@@ -10,6 +10,7 @@
 #include "level.h"
 #include "collision.h"
 #include "hazard.h"
+#include "lighting.h"
 
 static Level* _currentLevel =NULL;
 
@@ -92,6 +93,8 @@ Level* level_load(const char* filename)
     level->_json = json;
 
     _currentLevel = level;
+
+    lighting_init();
 
     slog("loaded level: %s", level->name);
     return level;

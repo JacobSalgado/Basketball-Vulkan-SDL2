@@ -14,6 +14,8 @@
 
 #include "round.h"
 
+#include "lighting.h"
+
 #define RESPAWN_SPREAD 0.7f
 
 #define BLOCK_WINDOW 0.4f // seconds after release a block can happen
@@ -462,6 +464,8 @@ void ball_jumpshot(Entity* ball, GFC_Vector3D rimPosition)
 
     // determines if the shot is a make or miss
     ballData->madeShot = (releaseQuality >= releaseThreshold);
+
+    lighting_flash(gfc_vector3d(1.0f, 0.6f, 0.2f));
 }
 
 void ball_loose(Entity* self, BallData* ballData, float deltaTime)
@@ -551,5 +555,7 @@ void ball_dunk(Entity* ball, GFC_Vector3D rimPosition)
 
     score_add(player_get_team(dunker), player_give_points(dunker));
     round_get_stats()->dunks++;
+    lighting_flash(gfc_vector3d(1.0f, 0.2f, 0.1f));
+
     slog("DUNK!!");
 }

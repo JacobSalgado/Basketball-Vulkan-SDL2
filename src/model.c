@@ -7,6 +7,7 @@
 #include "gf3d_pipeline.h"
 
 #include "model.h"
+#include "lighting.h"
 
 typedef struct
 {
@@ -133,6 +134,7 @@ ModelUBO model_get_ubo(
 
     gf3d_vgraphics_get_projection_matrix(&ubo.proj);
     ubo.color = gfc_color_to_vector4f(colorMod);
+    lighting_fill_ubo(&ubo);
 
     return ubo;
 }

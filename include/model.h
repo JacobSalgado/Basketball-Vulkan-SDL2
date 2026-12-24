@@ -3,6 +3,16 @@
 
 #include "gf3d_mesh.h"
 
+#define MAX_LIGHTS 5 // 4 stadium lights and 1 ball light
+
+typedef struct
+{
+    GFC_Vector4D position; // xyz world position, w range
+    GFC_Vector4D direction; // xyz aim, w inner angle
+    GFC_Vector4D color; // rgb = color, alpha = intensity
+    GFC_Vector4D params; // cos outer angle, yzw unused
+} SpotLightUBO;         // 4 spotlights * 16 bytes = 64 bytes
+
 typedef struct
 {
     Uint8               _inuse;
@@ -18,7 +28,9 @@ typedef struct
     GFC_Matrix4     view;
     GFC_Matrix4     proj;
     GFC_Vector4D    color;
-    GFC_Vector4D    camera;
+    GFC_Vector4D    ambient; // rgb ambient light
+    GFC_Vector4D    lightInfo; // x is the num of active lights
+    SpotLightUBO lights[MAX_LIGHTS];
 }ModelUBO;
 
 void model_init_system(Uint32 modelCount);

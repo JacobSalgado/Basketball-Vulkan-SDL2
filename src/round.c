@@ -13,6 +13,7 @@
 #include "ui.h"
 #include "gamestate.h"
 #include "round.h"
+#include "lighting.h"
 
 #define ROUND_LENGTH 120.0f
 
@@ -82,6 +83,7 @@ void round_update(float deltaTime)
 {
     entity_system_think();
     entity_system_update(deltaTime);
+    lighting_update(deltaTime);
 
     GFC_Box court = collision_get_court();
     for (int i = 0; i < player_get_count(); i++)
