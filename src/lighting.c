@@ -79,6 +79,7 @@ void lighting_update(float deltaTime)
     // stadium lights. Aim point circles around center court
     for (int i = 0; i < STADIUM_COUNT; i++)
     {
+        //if (i == 0) continue;
         float a = _time * SWEEP_SPEED + _lights[i].phase;
         _lights[i].target = gfc_vector3d(
           _center.x + cosf(a) * SWEEP_RADIUS,
@@ -121,6 +122,8 @@ void lighting_fill_ubo(ModelUBO* ubo)
 
     ubo->ambient = gfc_vector4d(0.25f, 0.25f, 0.30f, 1.0f);
     ubo->lightInfo = gfc_vector4d((float)_count, 0,0,0);
+
+    // ubo->lightInfo.x = 0; // LIGHTS COMPLETELY OFF
 
     for (int i = 0; i < _count; i++)
     {

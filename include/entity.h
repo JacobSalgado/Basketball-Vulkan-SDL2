@@ -112,5 +112,16 @@ GFC_Box collision_entity_box(Entity* self);
 
 void entity_check_collisions(Entity* player);
 
+/**
+ * @brief get the size of the entity list
+ * @return 0 if no entities, a num of the entity count otherwise
+ */
+int entity_system_get_max();
+
+/**
+ * @brief get an entity at position i
+ * @return NULL if no entity, a pointer to a blank entity otherwise
+ */
+Entity* entity_system_get_nth(int nth);
 
 #endif

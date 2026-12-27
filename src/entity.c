@@ -86,7 +86,8 @@ void entity_free(Entity* self)
     if (!self) return;
     model_free(self->model);
     // clean up anything else allocated for an entity here
-    if (self->free) self->free (self->data);
+    //if (self->free) self->free (self->data);
+    if (self->free) self->free (self);
 }
 
 void entity_destroy(Entity* self)
@@ -216,6 +217,22 @@ void entity_check_collisions(Entity* player)
             }
         }
     }
+}
+
+int entity_system_get_max()
+{
+    return _entityManager.entityMax;
+}
+
+/**
+ * @brief get an entity at position i
+ * @return NULL if no entity, a pointer to a blank entity otherwise
+ */
+Entity* entity_system_get_nth(int nth)
+{
+    if (nth < 0 || nth >= (int)_entityManager.entityMax) return NULL;
+    if (!_entityManager.entityList[nth]._refCount) return NULL; // meaning empty entity slot
+    return &_entityManager.entityList[nth];
 }
 
 void apply_gravity(Entity* self, float deltaTime)

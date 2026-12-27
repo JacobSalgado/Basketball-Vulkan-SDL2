@@ -6,6 +6,7 @@ typedef enum
     GS_MENU,
     GS_PLAYING,
     GS_ROUND_OVER,
+    GS_REPLAY,
     GS_MAX
 } GameState;
 
@@ -30,4 +31,7 @@ void gamestate_quit();
 int gamestate_should_quit();
 
 GameState gamestate_get_current();
+
+GameState gamestate_get_previous();
+
 #endif

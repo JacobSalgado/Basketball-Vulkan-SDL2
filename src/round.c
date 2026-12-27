@@ -14,6 +14,7 @@
 #include "gamestate.h"
 #include "round.h"
 #include "lighting.h"
+#include "replay.h"
 
 #define ROUND_LENGTH 120.0f
 
@@ -37,6 +38,7 @@ static void round_reset()
     entity_clear_all();
     score_reset();
     level_spawn_entities(level_get_current());
+    replay_clear();
 }
 
 static void round_camera()
@@ -63,6 +65,8 @@ static void round_camera()
 
 void round_enter()
 {
+    if (gamestate_get_previous() == GS_REPLAY) return; // resuming round, not a new round
+
     Level* level = level_get_current();
 
     round_reset();
@@ -99,6 +103,9 @@ void round_update(float deltaTime)
     // debug restart
     if (gfc_input_key_pressed("r")) gamestate_request(GS_PLAYING);
 
+    if (gfc_input_key_pressed("p"))
+        gamestate_request(GS_REPLAY);
+
     timeLeft -= deltaTime;
     if (timeLeft <= 0)
     {
@@ -106,6 +113,11 @@ void round_update(float deltaTime)
         //TODO: put buzzer sound
         gamestate_request(GS_ROUND_OVER);
     }
+
+    replay_record();
+    static int t = 0;
+    if (++t % GAME_FPS == 0)
+        slog ("replay frames: %d", replay_frame_count());
 }
 
 void round_draw()

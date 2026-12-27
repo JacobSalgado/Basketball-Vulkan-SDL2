@@ -1,0 +1,141 @@
+#include "simple_logger.h"
+
+#include "level.h"
+#include "gamestate.h"
+#include "replay.h"
+
+#define REPLAY_SPEED 0.5f
+
+typedef struct
+{
+    Entity* entity;
+    Entity* parent;
+    GFC_Vector3D position;
+    GFC_Vector3D rotation;
+    GFC_Vector3D scale;
+    GFC_Vector3D worldPosition;
+    GFC_Vector3D worldRotation;
+    GFC_Vector3D worldScale;
+    GFC_Color color;
+    Uint8 hidden;
+} EntitySnap;
+
+typedef struct
+{
+    int count;
+    EntitySnap snaps[REPLAY_MAX_ENTITY];
+} ReplayFrame;
+
+static ReplayFrame _frames[REPLAY_FRAMES];
+static int _head = 0; // where the next frame gets written
+static int _count = 0; // how many frames are valid
+
+static float _playhead = 0;
+
+void replay_enter()
+{
+    if (replay_frame_count < GAME_FPS)
+    {
+        gamestate_request(GS_PLAYING);
+        return;
+    }
+    _playhead = 0; // 0 means its the oldest frame
+}
+
+void replay_exit()
+{
+    replay_apply(replay_frame_count() - 1);
+}
+
+void replay_update(float deltaTime)
+{
+    _playhead += REPLAY_SPEED;
+    if (_playhead >= replay_frame_count() - 1)
+    {
+        gamestate_request(GS_PLAYING);
+    }
+    //TODO: a skip replay button
+}
+
+void replay_draw()
+{
+    replay_apply((int)_playhead);
+    level_draw(level_get_current());
+    entity_system_draw();
+    //TODO: a replay label in the corner
+}
+
+void replay_clear()
+{
+    _head = 0;
+    _count = 0;
+}
+
+int replay_frame_count()
+{
+    return _count;
+}
+
+/// index 0 means the oldest, _count-1 = newest
+static ReplayFrame* replay_get(int index)
+{
+    int oldest = (_head - _count + REPLAY_FRAMES) % REPLAY_FRAMES;
+    if (index < 0 || index >= _count)
+        return NULL;
+    return &_frames[(oldest + index) % REPLAY_FRAMES];
+}
+
+void replay_record()
+{
+    ReplayFrame* frame = &_frames[_head];
+    int max = entity_system_get_max();
+
+    frame->count = 0; // frame starts empty
+
+    for (int i = 0; i < max; i++)
+    {
+        Entity* entity = entity_system_get_nth(i);
+        if (!entity) continue; // empty entity slot
+        if (frame->count >= REPLAY_MAX_ENTITY) break; // snapshot list full
+
+        EntitySnap* snap = &frame->snaps[frame->count];
+
+        snap->entity = entity;
+        snap->parent = entity->parent;
+        snap->position = entity->localPosition;
+        snap->rotation = entity->localRotation;
+        snap->scale = entity->localScale;
+        snap->worldPosition = entity->worldPosition;
+        snap->worldRotation = entity->worldRotation;
+        snap->worldScale = entity->worldScale;
+        snap->color = entity->color;
+        snap->hidden = entity->hidden;
+
+        frame->count++;
+    }
+    _head = (_head + 1) % REPLAY_FRAMES; // next frame goes in the next slot
+    if (_count < REPLAY_FRAMES) _count++; // buffer fills up, then stays full
+}
+
+void replay_apply(int index)
+{
+    ReplayFrame* frame = replay_get(index); // reading a stored frame, so replay_get is right here
+    if (!frame) return;
+
+    for (int i = 0; i < frame->count; i++)
+    {
+        EntitySnap* snap = &frame->snaps[i];
+        Entity* entity = snap->entity;
+        if (!entity) continue;
+
+        entity->parent = snap->parent;
+        entity->localPosition = snap->position;
+        entity->localRotation = snap->rotation;
+        entity->localScale = snap->scale;
+        entity->worldPosition = snap->worldPosition;
+        entity->worldRotation = snap->worldRotation;
+        entity->worldScale = snap->worldScale;
+        entity->color = snap->color;
+        entity->hidden = snap->hidden;
+    }
+}

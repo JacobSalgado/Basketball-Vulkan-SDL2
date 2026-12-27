@@ -4,8 +4,10 @@
 #include "menu.h"
 #include "round.h"
 #include "results.h"
+#include "replay.h"
 
 static GameStateDef _states[GS_MAX];
+static GameState _previous = GS_MENU;
 static GameState _current = GS_MENU;
 static GameState _pending = GS_MENU;
 static int _isPending = 0;
@@ -16,6 +18,7 @@ void gamestate_init(GameState start)
     _states[GS_MENU] = (GameStateDef){menu_enter, menu_exit, menu_update, menu_draw};
     _states[GS_PLAYING] = (GameStateDef){round_enter, round_exit, round_update, round_draw};
     _states[GS_ROUND_OVER] = (GameStateDef){results_enter, results_exit, results_update, results_draw};
+    _states[GS_REPLAY] = (GameStateDef) {replay_enter, replay_exit, replay_update, replay_draw};
 
     _current = start;
     _isPending = 0;
@@ -41,6 +44,7 @@ void gamestate_update(float deltaTime)
             _states[_current].exit();
         slog("gamestate %d -> %d", _current, _pending);
         _current = _pending;
+        _previous = _previous;
         if (_states[_current].enter)
             _states[_current].enter();
     }
@@ -69,4 +73,9 @@ int gamestate_should_quit()
 GameState gamestate_get_current()
 {
     return _current;
+}
+
+GameState gamestate_get_previous()
+{
+    return _previous;
 }
