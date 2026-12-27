@@ -1,10 +1,18 @@
 #include "simple_logger.h"
 
+#include "gfc_input.h"
+#include "gf3d_vgraphics.h"
+
+#include "basketball.h"
 #include "level.h"
 #include "gamestate.h"
 #include "replay.h"
+#include "ui.h"
 
 #define REPLAY_SPEED 0.5f
+#define ORBIT_RADIUS 120.0f
+#define ORBIT_HEIGHT 60.0f
+#define ORBIT_SPEED 0.8f // radians per second
 
 typedef struct
 {
@@ -30,13 +38,13 @@ static ReplayFrame _frames[REPLAY_FRAMES];
 static int _head = 0; // where the next frame gets written
 static int _count = 0; // how many frames are valid
 
-//GFC_Vector3D _camera_orbit = gfc_vector3d(0,0,0);
+static float _camera_orbit = 0;
 
 static float _playhead = 0;
 
 void replay_enter()
 {
-    if (replay_frame_count < GAME_FPS)
+    if (replay_frame_count() < GAME_FPS)
     {
         gamestate_request(GS_PLAYING);
         return;
@@ -61,15 +69,29 @@ void replay_update(float deltaTime)
 
 void replay_draw()
 {
+    GFC_Matrix4* view = gf3d_vgraphics_get_view_matrix();
+    Entity* basketball;
+
     replay_apply((int)_playhead);
 
-    GFC_Vector3D ball;
-    //if (_frames[])
+    basketball = get_game_ball();
+    if (view && basketball)
+    {
+        GFC_Vector3D b = basketball->worldPosition;
+        GFC_Vector3D eye = gfc_vector3d(
+            b.x + cosf(_camera_orbit) * ORBIT_RADIUS,
+            b.y + sinf(_camera_orbit) * ORBIT_RADIUS,
+            b.z + ORBIT_HEIGHT
+        );gfc_matrix4_view(*view, eye, b, gfc_vector3d(0,0,1));
+    }
 
 
     level_draw(level_get_current());
     entity_system_draw();
-    //TODO: a replay UI text in the corner
+
+    if ((SDL_GetTicks() / 400) % 2 == 0) // "REPLAY blinks every 0.4 seconds"
+        ui_text("REPLAY", 30, 60, GFC_COLOR_WHITE);
+    ui_text("Press A or Enter to skip", 30, 1000, GFC_COLOR_WHITE);
 }
 
 void replay_clear()
