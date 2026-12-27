@@ -103,6 +103,7 @@ void round_update(float deltaTime)
     // debug restart
     if (gfc_input_key_pressed("r")) gamestate_request(GS_PLAYING);
 
+    // instant replay test button
     if (gfc_input_key_pressed("p"))
         gamestate_request(GS_REPLAY);
 

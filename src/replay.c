@@ -30,6 +30,8 @@ static ReplayFrame _frames[REPLAY_FRAMES];
 static int _head = 0; // where the next frame gets written
 static int _count = 0; // how many frames are valid
 
+//GFC_Vector3D _camera_orbit = gfc_vector3d(0,0,0);
+
 static float _playhead = 0;
 
 void replay_enter()
@@ -60,9 +62,14 @@ void replay_update(float deltaTime)
 void replay_draw()
 {
     replay_apply((int)_playhead);
+
+    GFC_Vector3D ball;
+    //if (_frames[])
+
+
     level_draw(level_get_current());
     entity_system_draw();
-    //TODO: a replay label in the corner
+    //TODO: a replay UI text in the corner
 }
 
 void replay_clear()

@@ -43,8 +43,8 @@ void gamestate_update(float deltaTime)
         if (_states[_current].exit)
             _states[_current].exit();
         slog("gamestate %d -> %d", _current, _pending);
+        _previous = _current;
         _current = _pending;
-        _previous = _previous;
         if (_states[_current].enter)
             _states[_current].enter();
     }
