@@ -46,26 +46,14 @@
     <Filter Include="Resource Files\shaders">
       <UniqueIdentifier>{50cc7f4f-0357-43c5-aef6-1bb5099b5570}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Header Files\game-related">
+      <UniqueIdentifier>{6475fd8f-5613-4e08-b8e3-1bd9f9cac72b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\game-related">
+      <UniqueIdentifier>{0e456d85-4785-4792-aef3-90f6f2ab821a}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="..\..\src\backboard.c">
-      <Filter>Source Files\gf3d</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\src\basketball.c">
-      <Filter>Source Files\gf3d</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\src\collision.c">
-      <Filter>Source Files\gf3d</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\src\entity.c">
-      <Filter>Source Files\gf3d</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\src\game.c">
-      <Filter>Source Files\gf3d</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\src\game_physics.c">
-      <Filter>Source Files\gf3d</Filter>
-    </ClCompile>
     <ClCompile Include="..\..\src\gf2d_actor.c">
       <Filter>Source Files\gf3d</Filter>
     </ClCompile>
@@ -130,30 +118,6 @@
       <Filter>Source Files\gf3d</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\gf3d_vqueues.c">
-      <Filter>Source Files\gf3d</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\src\hazard.c">
-      <Filter>Source Files\gf3d</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\src\hud.c">
-      <Filter>Source Files\gf3d</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\src\level.c">
-      <Filter>Source Files\gf3d</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\src\mascot.c">
-      <Filter>Source Files\gf3d</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\src\model.c">
-      <Filter>Source Files\gf3d</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\src\player.c">
-      <Filter>Source Files\gf3d</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\src\powerup.c">
-      <Filter>Source Files\gf3d</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\src\score.c">
       <Filter>Source Files\gf3d</Filter>
     </ClCompile>
     <ClCompile Include="..\..\gfc\simple_logger\src\simple_logger.c">
@@ -240,23 +204,77 @@
     <ClCompile Include="..\..\gfc\src\gfc_text.c">
       <Filter>Source Files\gfc</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\backboard.c">
+      <Filter>Source Files\game-related</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\basketball.c">
+      <Filter>Source Files\game-related</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\collision.c">
+      <Filter>Source Files\game-related</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\entity.c">
+      <Filter>Source Files\game-related</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\game.c">
+      <Filter>Source Files\game-related</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\game_physics.c">
+      <Filter>Source Files\game-related</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\gamestate.c">
+      <Filter>Source Files\game-related</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\hazard.c">
+      <Filter>Source Files\game-related</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\hud.c">
+      <Filter>Source Files\game-related</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\level.c">
+      <Filter>Source Files\game-related</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\lighting.c">
+      <Filter>Source Files\game-related</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\mascot.c">
+      <Filter>Source Files\game-related</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\model.c">
+      <Filter>Source Files\game-related</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\player.c">
+      <Filter>Source Files\game-related</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\powerup.c">
+      <Filter>Source Files\game-related</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\score.c">
+      <Filter>Source Files\game-related</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\audio.c">
+      <Filter>Source Files\game-related</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\results.c">
+      <Filter>Source Files\game-related</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\replay.c">
+      <Filter>Source Files\game-related</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\round.c">
+      <Filter>Source Files\game-related</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\ui.c">
+      <Filter>Source Files\game-related</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\menu.c">
+      <Filter>Source Files\game-related</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\player_ai.c">
+      <Filter>Source Files\game-related</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="..\..\include\backboard.h">
-      <Filter>Header Files\gf3d</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\include\basketball.h">
-      <Filter>Header Files\gf3d</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\include\collision.h">
-      <Filter>Header Files\gf3d</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\include\entity.h">
-      <Filter>Header Files\gf3d</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\include\game_physics.h">
-      <Filter>Header Files\gf3d</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\include\gf2d_actor.h">
       <Filter>Header Files\gf3d</Filter>
     </ClInclude>
@@ -324,30 +342,6 @@
       <Filter>Header Files\gf3d</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\gf3d_vqueues.h">
-      <Filter>Header Files\gf3d</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\include\hazard.h">
-      <Filter>Header Files\gf3d</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\include\hud.h">
-      <Filter>Header Files\gf3d</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\include\level.h">
-      <Filter>Header Files\gf3d</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\include\mascot.h">
-      <Filter>Header Files\gf3d</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\include\model.h">
-      <Filter>Header Files\gf3d</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\include\player.h">
-      <Filter>Header Files\gf3d</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\include\powerup.h">
-      <Filter>Header Files\gf3d</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\include\score.h">
       <Filter>Header Files\gf3d</Filter>
     </ClInclude>
     <ClInclude Include="..\..\gfc\include\gfc_actions.h">
@@ -440,11 +434,74 @@
     <ClInclude Include="..\..\gfc\simple_logger\include\simple_logger.h">
       <Filter>Header Files\simple_logger</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\include\hazard.h">
+      <Filter>Header Files\game-related</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\hud.h">
+      <Filter>Header Files\game-related</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\input.h">
+      <Filter>Header Files\game-related</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\level.h">
+      <Filter>Header Files\game-related</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\lighting.h">
+      <Filter>Header Files\game-related</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\mascot.h">
+      <Filter>Header Files\game-related</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\model.h">
+      <Filter>Header Files\game-related</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\player.h">
+      <Filter>Header Files\game-related</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\powerup.h">
+      <Filter>Header Files\game-related</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\replay.h">
+      <Filter>Header Files\game-related</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\score.h">
+      <Filter>Header Files\game-related</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ui.h">
+      <Filter>Header Files\game-related</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\audio.h">
+      <Filter>Header Files\game-related</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\backboard.h">
+      <Filter>Header Files\game-related</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\basketball.h">
+      <Filter>Header Files\game-related</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\collision.h">
+      <Filter>Header Files\game-related</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\entity.h">
+      <Filter>Header Files\game-related</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\game_physics.h">
+      <Filter>Header Files\game-related</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\gamestate.h">
+      <Filter>Header Files\game-related</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\round.h">
+      <Filter>Header Files\game-related</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\player_ai.h">
+      <Filter>Header Files\game-related</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\menu.h">
+      <Filter>Header Files\game-related</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <None Include="..\..\src\compile_commands.json">
-      <Filter>Source Files\gf3d</Filter>
-    </None>
     <None Include="..\..\.gitignore" />
     <None Include="..\..\shaders\sprite_vert.spv">
       <Filter>Resource Files\shaders</Filter>
@@ -523,6 +580,9 @@
     </None>
     <None Include="..\..\config\setup.cfg">
       <Filter>Resource Files\config</Filter>
+    </None>
+    <None Include="..\..\src\compile_commands.json">
+      <Filter>Source Files\game-related</Filter>
     </None>
   </ItemGroup>
 </Project>
