@@ -15,6 +15,7 @@
 #include "round.h"
 #include "lighting.h"
 #include "replay.h"
+#include "particle.h"
 
 #define ROUND_LENGTH 120.0f
 
@@ -39,6 +40,7 @@ static void round_reset()
     score_reset();
     level_spawn_entities(level_get_current());
     replay_clear();
+    particle_clear();
 }
 
 static void round_camera()
