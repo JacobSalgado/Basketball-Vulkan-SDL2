@@ -1,0 +1,7 @@
+{
+  "model":
+  {
+        "obj": "models/quad.obj",
+        "texture": "icons/hothand.png"
+  }
+}

@@ -58,7 +58,7 @@ void model_init_system(Uint32 modelCount)
         model_close();
         return;
     }
-    gf3d_pipeline_set_render_first(model_manager.pipe);
+    gf3d_pipeline_add_to_render_order(model_manager.pipe);
 
     // TODO: insert skybox pipe here. Skybox goes first
 

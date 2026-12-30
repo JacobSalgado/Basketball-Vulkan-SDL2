@@ -169,7 +169,7 @@ void gf3d_pipeline_submit_commands(Pipeline *pipe);
  */
 void gf3d_pipeline_submit_all_pipe_commands();
 
-void gf3d_pipeline_set_render_first(Pipeline* pipe);
+void gf3d_pipeline_add_to_render_order(Pipeline* pipe);
 
 VkFormat gf3d_pipeline_find_depth_format();
 

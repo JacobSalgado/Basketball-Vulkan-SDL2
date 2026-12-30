@@ -40,6 +40,7 @@
 #include "player_ai.h"
 #include "audio.h"
 #include "gamestate.h"
+#include "particle.h"
 
 extern int __DEBUG;
 
@@ -90,6 +91,7 @@ int main(int argc,char *argv[])
     gf2d_actor_init(1000);
 
     model_init_system(1024);
+    particle_system_init(500);
     entity_system_init(1024);
     
     //game init

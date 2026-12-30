@@ -12,6 +12,8 @@
 #include "gf3d_shaders.h"
 #include "gf3d_pipeline.h"
 
+#define MAX_ORDERED 4
+
 extern int __DEBUG;
 
 typedef struct
@@ -22,7 +24,8 @@ typedef struct
 }PipelineManager;
 
 static PipelineManager gf3d_pipeline = {0};
-static Pipeline* _renderFirst = NULL;
+static Pipeline* _renderOrder[MAX_ORDERED];
+static int _orderCount = 0;
 
 void gf3d_pipeline_close(void);
 void gf3d_pipeline_create_basic_descriptor_pool(Pipeline *pipe,VkDescriptorPoolSize *poolSize,int poolSizeCount);
@@ -61,7 +64,8 @@ void gf3d_pipeline_close()
         }
         free(gf3d_pipeline.pipelineList);
     }
-    _renderFirst = NULL;
+    for (int i = 0; i < _orderCount; i++)
+        _renderOrder[i] = NULL;
     memset(&gf3d_pipeline,0,sizeof(PipelineManager));
     if (__DEBUG)slog("pipeline system closed");
 }
@@ -745,9 +749,21 @@ void gf3d_pipeline_create_basic_descriptor_pool(Pipeline *pipe,VkDescriptorPoolS
     pipe->descriptorPoolCount = gf3d_pipeline.chainLength;
 }
 
-void gf3d_pipeline_set_render_first(Pipeline* pipe)
+static int is_ordered(Pipeline* p)
 {
-    _renderFirst = pipe;
+    for (int i = 0; i < _orderCount; i++)
+    {
+        if (_renderOrder[i] == p)
+            return 1;
+    }
+    return 0;
+
+}
+
+void gf3d_pipeline_add_to_render_order(Pipeline* pipe)
+{
+    if (!pipe || _orderCount >= MAX_ORDERED || is_ordered(pipe)) return;
+    _renderOrder[_orderCount++] = pipe;
 }
 
 void gf3d_pipeline_reset_all_pipes()
@@ -755,13 +771,19 @@ void gf3d_pipeline_reset_all_pipes()
     int i;
     Uint32 bufferFrame = gf3d_vgraphics_get_current_buffer_frame();
 
-    // begin the first pipeline's command before everyone else's
-    if (_renderFirst && _renderFirst->inUse)
-        gf3d_pipeline_reset_frame(_renderFirst, bufferFrame);
+    // begin the order pipelines command before everyone else's - note this setss draw order
+    for (i = 0; i < _orderCount; i++)
+    {
+        if (_renderOrder[i] && _renderOrder[i]->inUse)
+            gf3d_pipeline_reset_frame(_renderOrder[i], bufferFrame);
+    }
 
+
+    // every other pipeline such as sprites, and skipping what was already handled
     for (i = 0; i < gf3d_pipeline.maxPipelines;i++)
     {
         if (!gf3d_pipeline.pipelineList[i].inUse)continue;
+        if (is_ordered(&gf3d_pipeline.pipelineList[i])) continue;
         gf3d_pipeline_reset_frame(&gf3d_pipeline.pipelineList[i],bufferFrame);
     }
 }
@@ -804,13 +826,16 @@ void gf3d_pipeline_submit_all_pipe_commands()
 {
     int i;
 
-    if (_renderFirst && _renderFirst->inUse)
-        gf3d_pipeline_finish_pipe(_renderFirst);
+    for (i = 0; i < _orderCount; i++)
+    {
+        if (_renderOrder[i] && _renderOrder[i]->inUse)
+            gf3d_pipeline_finish_pipe(_renderOrder[i]);
+    }
 
     for (i = 0; i < gf3d_pipeline.maxPipelines;i++)
     {
         if (!gf3d_pipeline.pipelineList[i].inUse)continue;
-        if (&gf3d_pipeline.pipelineList[i] == _renderFirst) continue;
+        if (is_ordered(&gf3d_pipeline.pipelineList[i])) continue;
         gf3d_pipeline_finish_pipe(&gf3d_pipeline.pipelineList[i]);
     }
 }
