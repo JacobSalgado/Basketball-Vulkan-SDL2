@@ -7,6 +7,7 @@
 #include "level.h"
 #include "player.h"
 #include "basketball.h"
+#include "backboard.h"
 #include "collision.h"
 #include "score.h"
 #include "audio.h"
@@ -16,6 +17,7 @@
 #include "lighting.h"
 #include "replay.h"
 #include "particle.h"
+#include "effects.h"
 
 #define ROUND_LENGTH 120.0f
 
@@ -91,6 +93,9 @@ void round_update(float deltaTime)
     entity_system_update(deltaTime);
     lighting_update(deltaTime);
 
+    particle_update(deltaTime);
+    effects_update(deltaTime);
+
     GFC_Box court = collision_get_court();
     for (int i = 0; i < player_get_count(); i++)
     {
@@ -108,6 +113,11 @@ void round_update(float deltaTime)
     // instant replay test button
     if (gfc_input_key_pressed("p"))
         gamestate_request(GS_REPLAY);
+
+    GFC_Vector3D rim = backboard_get_rim_position();
+    if (gfc_input_key_pressed("1")) effect_made_burst(rim);
+    if (gfc_input_key_pressed("2")) effect_green_release(rim);
+    if (gfc_input_key_pressed("3")) effect_rim_fire(rim, 3.0f);
 
     timeLeft -= deltaTime;
     if (timeLeft <= 0)
@@ -130,6 +140,7 @@ void round_draw()
 
     level_draw(level_get_current());
     entity_system_draw();
+    particle_draw();
 
     gfc_line_sprintf(buffer, "AWAY: %d", score_get(0));
     ui_text(buffer, 30, 10, GFC_COLOR_LIGHTBLUE); // blue, left

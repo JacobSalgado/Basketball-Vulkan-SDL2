@@ -66,8 +66,8 @@ static float moveSpeed = 5; //
 static GFC_Color player_team_color(int team)
 {
     if (team == 0)
-        return gfc_color(0.6f, 1.0f, 1.0f, 1.0f);
-    return gfc_color(1.0f, 0.6f, 0.6f, 1.0f);
+        return GFC_COLOR_LIGHTBLUE;
+    return GFC_COLOR_LIGHTRED;
 }
 
 static float player_dist_to_rim(Entity* self)
@@ -258,8 +258,6 @@ Entity* player_new(int team, PlayerBrain brain, GFC_Vector3D position)
     self->velocity = gfc_vector3d(0,0,0);
     self->localScale = gfc_vector3d(2.5,2.5,2.5);
 
-    self->color = player_team_color(team);
-
     self->hidden = 0;
 
     self->data = playerData;
@@ -271,6 +269,8 @@ Entity* player_new(int team, PlayerBrain brain, GFC_Vector3D position)
     playerData->team = team;
     playerData->brain = brain ? brain: ai_brain;
     ps_reset(&playerData->states, PS_IDLE);
+
+    self->color = player_team_color(team);
 
     // has no parent entity so world and local positions are the same thing for the player
     //self->localPosition = gfc_vector3d(0,0,15);

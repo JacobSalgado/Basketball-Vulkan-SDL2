@@ -185,6 +185,7 @@
     <ClCompile Include="..\..\src\backboard.c" />
     <ClCompile Include="..\..\src\basketball.c" />
     <ClCompile Include="..\..\src\collision.c" />
+    <ClCompile Include="..\..\src\effects.c" />
     <ClCompile Include="..\..\src\entity.c" />
     <ClCompile Include="..\..\src\game.c" />
     <ClCompile Include="..\..\src\gamestate.c" />
@@ -218,6 +219,7 @@
     <ClCompile Include="..\..\src\mascot.c" />
     <ClCompile Include="..\..\src\menu.c" />
     <ClCompile Include="..\..\src\model.c" />
+    <ClCompile Include="..\..\src\particle.c" />
     <ClCompile Include="..\..\src\player.c" />
     <ClCompile Include="..\..\src\player_ai.c" />
     <ClCompile Include="..\..\src\powerup.c" />
@@ -292,6 +294,7 @@
     <ClInclude Include="..\..\include\backboard.h" />
     <ClInclude Include="..\..\include\basketball.h" />
     <ClInclude Include="..\..\include\collision.h" />
+    <ClInclude Include="..\..\include\effects.h" />
     <ClInclude Include="..\..\include\entity.h" />
     <ClInclude Include="..\..\include\gamestate.h" />
     <ClInclude Include="..\..\include\game_physics.h" />
@@ -326,6 +329,7 @@
     <ClInclude Include="..\..\include\mascot.h" />
     <ClInclude Include="..\..\include\menu.h" />
     <ClInclude Include="..\..\include\model.h" />
+    <ClInclude Include="..\..\include\particle.h" />
     <ClInclude Include="..\..\include\player.h" />
     <ClInclude Include="..\..\include\player_ai.h" />
     <ClInclude Include="..\..\include\powerup.h" />

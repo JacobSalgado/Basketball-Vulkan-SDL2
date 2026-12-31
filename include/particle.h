@@ -34,10 +34,8 @@ void particle_emit(Particle p);
 
 void particle_update(float deltaTime);
 
-void particle_draw(Particle* p);
+void particle_draw();
 
 void particle_clear();
-
-ParticleUBO particle_get_ubo(GFC_Matrix4 particleMat, GFC_Color colorMod);
 
 #endif

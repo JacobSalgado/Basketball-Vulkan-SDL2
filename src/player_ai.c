@@ -33,6 +33,54 @@ static float ai_distance(Entity* a, GFC_Vector3D b)
     return sqrtf(distanceX * distanceX + distanceY * distanceY);
 }
 
+/// nearest player on the other team
+static Entity* ai_closest_opponent(Entity* self)
+{
+    if (!self) return;
+    
+    Entity* ball;
+    Entity* owner;
+
+    Entity* teammate = player_get_teammate(self);
+    //Entity* opponent = player_get_opponent(self);
+}
+
+/// distance to the nearest defender; bigger = more open
+static float ai_openness(Entity* who)
+{
+    if (!who) return;
+    //TODO: compare the distance between the teammate and the opponent. If the teammate is x distance from their opponent,
+    // gauge that value and then return how open they are 
+}
+
+/// the only way modes change
+static void ai_set_mode(Entity* self, AIMode mode)
+{
+    if (!self) return;
+    PlayerData* playerData;
+    if (!self->data) return;
+    playerData = (PlayerData*)self->data;
+
+    AIState* ai;
+    ai = &playerData->aiState;
+
+    Entity* ball;
+    Entity* owner;
+
+    ball = get_game_ball();
+    if (!ball) return; // check
+    owner = ball_get_owner(ball);
+
+    if (!owner)
+        ai->mode = AIM_LOOSE_BALL;
+    else if (owner == self)
+        ai->mode = AIM_OFFENSE_BALL;
+    else if (player_get_team(owner) == playerData->team)
+        ai->mode = AIM_OFFENSE_SUPPORT;
+    else
+        ai->mode = AIM_DEFENSE;
+}
+
 void ai_brain(Entity* self, PlayerIntent* out)
 {
     GFC_Vector3D rim;
@@ -53,14 +101,7 @@ void ai_brain(Entity* self, PlayerIntent* out)
     owner = ball_get_owner(ball);
     rim = backboard_get_rim_position();
 
-    if (!owner)
-        ai->mode = AIM_LOOSE_BALL;
-    else if (owner == self)
-        ai->mode = AIM_OFF_BALL;
-    else if (player_get_team(owner) == playerData->team)
-        ai->mode = AIM_OFF_NOBALL;
-    else
-        ai->mode = AIM_DEFENSE;
+    ai_set_mode(self, ai->mode);
 
     switch (ai->mode)
     {
@@ -68,7 +109,7 @@ void ai_brain(Entity* self, PlayerIntent* out)
             out->move = ai_direction_to(self, ball->localPosition, 0);
             break;
 
-        case AIM_OFF_BALL:
+        case AIM_OFFENSE_BALL:
             if (ai_distance(self, rim) > AI_SHOOT_RANGE)
             {
                 out->move = ai_direction_to(self, rim, AI_SHOOT_RANGE);
@@ -85,7 +126,7 @@ void ai_brain(Entity* self, PlayerIntent* out)
             }
             break;
 
-        case AIM_OFF_NOBALL:
+        case AIM_OFFENSE_SUPPORT:
         {
             // teammate tries to get open on the opposite side of the rim from the ball
             float side;

@@ -8,13 +8,14 @@
 
 #include "model.h"
 #include "backboard.h"
+#include "particle.h"
 
 typedef struct
 {
     Particle*   particleList;
     Uint32      particleCount;
     Pipeline*   pipe;
-    Vkdevice    device;
+    VkDevice    device;
     Texture*    defaultTexture;
     Model*      quad;
 } ParticleManager;
@@ -26,7 +27,7 @@ static void particle_close()
     if (_particleManager.particleList)
         free(_particleManager.particleList);
     model_free(_particleManager.quad);
-    memset(&_particleManager, 0, sizeOf(ParticeManager));
+    memset(&_particleManager, 0, sizeof(ParticleManager));
 }
 
 void particle_system_init(int particleMax)
@@ -38,9 +39,9 @@ void particle_system_init(int particleMax)
     }
 
     _particleManager.device = gf3d_vgraphics_get_default_logical_device();
-    _particleManager.modelList = gfc_allocate_array(sizeof(Particle), particleMax);
+    _particleManager.particleList = gfc_allocate_array(sizeof(Particle), particleMax);
 
-    _particleManager = particleMax;
+    _particleManager.particleCount = particleMax;
 
     _particleManager.quad = model_load("models/particle.model");
     if (!_particleManager.quad || !_particleManager.quad->mesh)
@@ -75,24 +76,6 @@ void particle_system_init(int particleMax)
     atexit(particle_close);
 }
 
-ParticleUBO particle_get_ubo(GFC_Matrix4 particleMat, GFC_Color colorMod)
-{
-    ParticleUBO ubo = {0};
-    GFC_Matrix4 *view;
-
-    gfc_matrix4_copy(ubo.model, particleMat);
-
-    view = gf3d_vgraphics_get_view_matrix();
-    if (view)
-        gfc_matrix4_copy(ubo.view, *view);
-
-    gf3d_vgraphics_get_projection_matrix(&ubo.proj);
-    ubo.color = gfc_color_to_vector4f(colorMod);
-    lighting_fill_ubo(&ubo);
-
-    return ubo;
-}
-
 void particle_emit(Particle p)
 {
     for (int i = 0; i < _particleManager.particleCount; i++)
@@ -115,10 +98,10 @@ void particle_update(float deltaTime)
         if (!p->active) continue;
 
 
-        _particleManager.lifeTime -= deltaTime;
-        if (_particleManager.lifeTime <= 0)
+        _particleManager.particleList[i].lifeTime -= deltaTime;
+        if (_particleManager.particleList[i].lifeTime <= 0)
         {
-            _particleManager.active = 0;
+            _particleManager.particleList[i].active = 0;
             continue; // particle expired
         }
 
@@ -146,7 +129,7 @@ void particle_draw()
 
     if (!_particleManager.pipe || !_particleManager.quad || !view) return;
 
-    for (int i = 0; i < _particleManager.particleMax; i++)
+    for (int i = 0; i < _particleManager.particleCount; i++)
     {
         Particle* p = &_particleManager.particleList[i];
         float t, size, brightness;
@@ -172,7 +155,7 @@ void particle_draw()
 
 void particle_clear()
 {
-    for (int i = 0; i < _particleManager.particleMax; i++)
+    for (int i = 0; i < _particleManager.particleCount; i++)
     {
         _particleManager.particleList[i].active = 0;
     }

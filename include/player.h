@@ -41,10 +41,10 @@ typedef struct {
 typedef enum
 {
     AIM_NONE,
-    AIM_LOOSE_BALL,
-    AIM_OFF_NOBALL,
-    AIM_OFF_BALL,
-    AIM_DEFENSE
+    AIM_LOOSE_BALL, // no one on the court has the ball
+    AIM_OFFENSE_SUPPORT, // teammate has the ball
+    AIM_OFFENSE_BALL, // I have the ball
+    AIM_DEFENSE // player is on defense
 } AIMode;
 
 typedef struct
@@ -158,8 +158,19 @@ int player_get_count();
 
 Entity* player_get_by_index(int i);
 
+/**
+* @brief iterates through the _playerCount and compares who is on *self's team
+* @param self the player to compare the iterated player against
+* @return the Entity that is your teammate, NULL otherwise
+*/
 Entity* player_get_teammate(Entity* self);
 
+/**
+* @brief iterates through the _playerCount and compares who is on *self's team
+* @param self the player to compare the iterated player against
+* @param which the team number, 0 for away, 1 for home
+* @return the Entity that is the opponent, NULL otherwise
+*/ 
 Entity* player_get_opponent(Entity* self, int which);
 
 Entity* player_get_controlled();

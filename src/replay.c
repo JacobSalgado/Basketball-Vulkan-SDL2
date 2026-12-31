@@ -8,6 +8,7 @@
 #include "gamestate.h"
 #include "replay.h"
 #include "ui.h"
+#include "particle.h"
 
 #define REPLAY_SPEED 0.5f
 #define ORBIT_RADIUS 120.0f
@@ -88,6 +89,7 @@ void replay_draw()
 
     level_draw(level_get_current());
     entity_system_draw();
+    particle_draw();
 
     if ((SDL_GetTicks() / 400) % 2 == 0) // "REPLAY blinks every 0.4 seconds"
         ui_text("REPLAY", 30, 60, GFC_COLOR_WHITE);

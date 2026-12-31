@@ -273,6 +273,12 @@
     <ClCompile Include="..\..\src\player_ai.c">
       <Filter>Source Files\game-related</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\effects.c">
+      <Filter>Source Files\game-related</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\particle.c">
+      <Filter>Source Files\game-related</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\..\include\gf2d_actor.h">
@@ -498,6 +504,12 @@
       <Filter>Header Files\game-related</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\menu.h">
+      <Filter>Header Files\game-related</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\effects.h">
+      <Filter>Header Files\game-related</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\particle.h">
       <Filter>Header Files\game-related</Filter>
     </ClInclude>
   </ItemGroup>

@@ -71,8 +71,15 @@ void ball_start_dribble();
 
 Entity* ball_get_owner(Entity* owner);
 
+/**
+* @return the static basketball Entity in the game
+*/ 
 Entity* get_game_ball();
 
+/**
+* @brief called when the player stops moving or is positioning for a jumpshot
+* @param ball the ball to reposition
+*/
 void ball_gather(Entity *ball);
 
 void ball_jumpshot(Entity* ball, GFC_Vector3D targetPosition);
